@@ -35,6 +35,8 @@ button.main{background:#0d9488}
 .garden .layer,.gone .layer,.empty .layer{animation:none}
 .eyes{transform-box:fill-box;transform-origin:50% 50%;transition:transform .08s}
 .blink .eyes{transform:scaleY(.1)}
+/* the phone page, with the three on screen: the sky stands still and only the pets move */
+.calm #scene>svg:not(.layer) *{animation-play-state:paused!important}
 .zz{animation:zz 3s linear infinite;opacity:0}
 .rain line{animation:fall .7s linear infinite}
 .snow circle{animation:fall 3.2s linear infinite}

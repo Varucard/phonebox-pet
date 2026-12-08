@@ -44,13 +44,15 @@ setInterval(poll,5000);document.addEventListener("visibilitychange",poll);
 addEventListener("message",function(e){var m=e.data;if(!m||e.origin!==location.origin)return;if(m.pbpet==="poll"){busy=false;poll();return}if(m.pbpet!=="zoom")return;
 var f=document.getElementById(m.sp);if(!f)return;var on=!f.classList.contains("big");
 [].forEach.call(document.querySelectorAll("iframe"),function(x){x.classList.remove("big")});
-document.body.classList.toggle("zoom",on);if(on)f.classList.add("big")});
+document.body.classList.toggle("zoom",on);if(on)f.classList.add("big");
+[].forEach.call(frames,function(x){x.contentWindow.postMessage({pbpet:"calm",on:!(on&&x===f)},location.origin)})});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})</script>'
 # the frame of one pet: PhoneBox's window.phonebox, here fed by the page around it, which asks for the three at once
 $shim = '<script>(function(){var subs={},SP=@SP@,KEY=@KEY@,last=null;function emit(k,v){(subs[k]||[]).forEach(function(f){try{f(v)}catch(e){}})}
 var SKY={sunny:[0,1],partly:[2,1],cloudy:[3,1],rain:[63,1],night:[0,0]};
 function feed(j){var p={};p[KEY]={data:j.pets[SP]};emit("push",p);if(j.sky!==last){last=j.sky;var s=SKY[j.sky];if(s)emit("weather",{current:{weather_code:s[0],is_day:s[1]}})}}
-addEventListener("message",function(e){var m=e.data;if(e.origin===location.origin&&m&&m.pbpet==="state")feed(m.state)});
+addEventListener("message",function(e){var m=e.data;if(e.origin!==location.origin||!m)return;if(m.pbpet==="state")feed(m.state);if(m.pbpet==="calm")document.documentElement.classList.toggle("calm",m.on)});
+document.documentElement.classList.add("calm");
 window.phonebox={on:function(k,f){(subs[k]=subs[k]||[]).push(f)},goto:function(){},zoom:function(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)},run:function(id,v){if(!(v>0&&v<30))return;
 fetch("/do?n="+v,{method:"POST",credentials:"same-origin"}).then(ask,ask)}};function ask(){parent.postMessage({pbpet:"poll"},location.origin)}addEventListener("load",ask)})()</script>'
 $shim = $htmlHead.Replace('<link rel="manifest" href="/manifest.json">', '') + '<style>html,body{height:100%;overflow:hidden}</style>' + $shim
