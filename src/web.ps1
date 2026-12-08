@@ -30,7 +30,8 @@ $login = $htmlHead + '<style>form{max-width:320px;margin:20vh auto;padding:0 20p
 input,button{font:600 22px sans-serif;padding:12px;border-radius:12px;border:0}input{text-align:center;letter-spacing:6px;background:#1e293b;color:#fff}
 button{background:#0d9488;color:#fff}p{opacity:.8;margin:0}b{color:#f87171}</style><form method="post" action="/login">
 <img src="/icon.png" width="96" height="96" style="margin:auto" alt=""><p>' + $T.pinAsk + '</p><b>@ERR@</b>
-<input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autofocus required><button>OK</button></form>'
+<input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autofocus required><button>OK</button>@APP@</form>'
+$login = $login.Replace('@APP@', $(if (Test-Path (Join-Path $Base 'PhoneBoxPet.apk')) { '<a href="/PhoneBoxPet.apk" style="color:#5eead4;margin-top:18px">' + $T.getApp + '</a>' } else { '' }))
 # the screen split in three; a tap on a picture makes that one fill the screen, and another brings the three back
 $app = $htmlHead + '<style>html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}
 iframe{display:block;width:100%;flex:1;min-height:0;border:0;border-bottom:1px solid #1e293b;transition:flex .25s}
@@ -46,12 +47,13 @@ $shim = '<script>(function(){var subs={},SP=@SP@,KEY=@KEY@;function emit(k,v){(s
 var SKY={sunny:[0,1],partly:[2,1],cloudy:[3,1],rain:[63,1],night:[0,0]};
 function poll(){fetch("/state",{credentials:"same-origin"}).then(function(r){if(r.status===403){top.location="/";throw 0}return r.json()}).then(function(j){
 var p={};p[KEY]={data:j.pets[SP]};emit("push",p);var s=SKY[j.sky];if(s)emit("weather",{current:{weather_code:s[0],is_day:s[1]}})}).catch(function(){})}
-window.phonebox={on:function(k,f){(subs[k]=subs[k]||[]).push(f)},goto:function(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)},run:function(id,v){if(!(v>0&&v<30))return;
+window.phonebox={on:function(k,f){(subs[k]=subs[k]||[]).push(f)},goto:function(){},zoom:function(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)},run:function(id,v){if(!(v>0&&v<30))return;
 fetch("/do?n="+v,{method:"POST",credentials:"same-origin"}).then(poll,poll)}};setInterval(poll,5000);addEventListener("load",poll)})()</script>'
 $shim = $htmlHead.Replace('<link rel="manifest" href="/manifest.json">', '') + '<style>html,body{height:100%;overflow:hidden}</style>' + $shim
 $manifest = @{ id = '/'; name = 'PhoneBox Pet'; short_name = $T.title; start_url = '/'; scope = '/'; display = 'standalone'; orientation = 'portrait'; background_color = '#0f172a'; theme_color = '#0f172a'
   icons = @(@{ src = '/icon-192.png'; sizes = '192x192'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'maskable' }) } | ConvertTo-Json -Compress
 $icon = [IO.File]::ReadAllBytes((Join-Path $Base 'pet.png'))
+$apk = Join-Path $Base 'PhoneBoxPet.apk'   # the Android app, when it was built and copied here
 $icons = @{ '/icon-192.png' = [IO.File]::ReadAllBytes((Join-Path $Base 'app-192.png')); '/icon-512.png' = [IO.File]::ReadAllBytes((Join-Path $Base 'app-512.png')) }
 # Chrome installs a page as an app only with a service worker; this one just lets every request through
 $sw = 'self.addEventListener("install",function(){self.skipWaiting()});self.addEventListener("activate",function(e){e.waitUntil(clients.claim())});self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request))});'
@@ -89,6 +91,7 @@ while ($true) {
     $ok = $cookie -match ('(^|;\s*)pbpet=' + [regex]::Escape($w.key) + '(;|$)')
     if ($path -eq '/icon.png') { Send $st 200 'image/png' $icon }
     elseif ($icons.ContainsKey($path)) { Send $st 200 'image/png' $icons[$path] }
+    elseif ($path -eq '/PhoneBoxPet.apk' -and (Test-Path $apk)) { Send $st 200 'application/vnd.android.package-archive' ([IO.File]::ReadAllBytes($apk)) @('Content-Disposition: attachment; filename="PhoneBoxPet.apk"') }
     elseif ($path -eq '/sw.js') { Send $st 200 'text/javascript; charset=utf-8' $sw @('Service-Worker-Allowed: /') }
     elseif ($path -eq '/manifest.json') { Send $st 200 'application/manifest+json' $manifest }
     elseif ($path -eq '/login' -and $method -eq 'POST') {

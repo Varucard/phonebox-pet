@@ -56,7 +56,9 @@ Home screen* adds a shortcut. To install it as an app (in the app drawer, withou
 the address first, because it is plain HTTP on your network: open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`,
 enable it, add the address (for example `http://192.168.1.20:8790`), relaunch Chrome, and choose *Install app* in the menu. The screen is split in three, one pet each; a tap on a picture makes it fill
 the screen, and another brings the three back. Windows may ask to let it through the firewall: allow private networks
-only. **Turn off** stops it and forgets the PIN and every phone that used it. Notifications still need PhoneBox.
+only. For an app in the app drawer, with no browser bar, build the small Android app in `android/` (`android/build.sh`, with
+JDK 17 and the Android SDK) before installing: the page then offers it as *Get the Android app*, at
+`/PhoneBoxPet.apk`. It asks once for the address and keeps it; the back button lets you change it. **Turn off** stops it and forgets the PIN and every phone that used it. Notifications still need PhoneBox.
 
 Spanish words work too (`estado`, `regar`, `jugar`, `limpiar`, `siesta`, `despertar`, `plantar`, `nueva arbol|brote|hongo`,
 `nombre`, `jardin`).
@@ -84,8 +86,7 @@ PhoneBox must be running. It removes everything below, the pet included.
 
 ## What it does on your computer
 
-- **PhoneBox settings it changes:** adds four pages: `pet-addon` (three Custom HTML widgets, one for each kind) and `pet-addon-tree`, `-sprout` and
-  `-mushroom` (one pet alone, big, which a tap on its picture opens; another tap goes back), and one
+- **PhoneBox settings it changes:** adds one page, `pet-addon` (three Custom HTML widgets, one for each kind), and one
   shortcut, `pet-addon-do`, which the page's buttons run with a number (1 to 34, see `do.ps1`), through `PUT /api/settings`. Installing keeps a copy of `config.json` in its folder; that copy can hold your PhoneBox keys, and
   is deleted on removal.
 - **What it sends to PhoneBox:** the pet's name, stage, age, mood and needs as the pushed values `pet-addon-tree`, `pet-addon-sprout` and `pet-addon-mushroom` every minute,

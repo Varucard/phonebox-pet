@@ -48,7 +48,7 @@ $Text = @{
     endSeed = 'gave a seed'; endGone = 'dried up'; endMoved = 'moved to the garden'
     pick = 'Plant a new one'; random = 'Random'; rename = 'Rename'; confirmNew = '{0} goes to the garden and a new {1} is planted. Go ahead?'
     notInstalled = 'There is no pet yet: pet new tree, sprout or mushroom'; badSpecies = 'Tree, sprout or mushroom'
-    phoneTitle = 'On the phone, without PhoneBox'; phoneHint = 'Look after them from the phone browser, on the same Wi-Fi'; phoneTurnOn = 'Turn on'; phoneOff = 'Turn off'
+    getApp = 'Get the Android app'; phoneTitle = 'On the phone, without PhoneBox'; phoneHint = 'Look after them from the phone browser, on the same Wi-Fi'; phoneTurnOn = 'Turn on'; phoneOff = 'Turn off'
     phoneOn = 'In Chrome on the phone: {0}   PIN {1}'; phoneFirewall = 'If Windows asks, allow it on private networks.'; pinAsk = 'PIN shown in the PhoneBox Pet window on the computer'; pinWrong = 'Wrong PIN'; pinWait = 'Too many tries: wait 10 minutes'
     plantOne = 'Plant a {0}'; emptyText = 'Nobody lives here yet.'; daysShort = '{0} d'; back = 'Back'; noneHere = 'There is no {0}'; which = 'Which one? Add tree, sprout or mushroom'
     unclear = 'Write: status, water, play, clean, nap, wake, plant, new <tree|sprout|mushroom> [name], name <name>, garden' }
@@ -71,7 +71,7 @@ $Text = @{
     endSeed = 'dio semilla'; endGone = 'se secó'; endMoved = 'se mudó al jardín'
     pick = 'Plantar otra'; random = 'Al azar'; rename = 'Cambiar nombre'; confirmNew = '{0} pasa al jardín y se planta un {1} nuevo. ¿Seguimos?'
     notInstalled = 'Todavía no hay mascotas: mascota nueva arbol, brote u hongo'; badSpecies = 'Árbol, brote u hongo'
-    phoneTitle = 'En el celular, sin PhoneBox'; phoneHint = 'Cuidalas desde el navegador del celular, en el mismo wifi'; phoneTurnOn = 'Encender'; phoneOff = 'Apagar'
+    getApp = 'Bajar la app para Android'; phoneTitle = 'En el celular, sin PhoneBox'; phoneHint = 'Cuidalas desde el navegador del celular, en el mismo wifi'; phoneTurnOn = 'Encender'; phoneOff = 'Apagar'
     phoneOn = 'En Chrome del celular: {0}   PIN {1}'; phoneFirewall = 'Si Windows pregunta, permití el acceso en redes privadas.'; pinAsk = 'El PIN que muestra la ventana de PhoneBox Pet en la compu'; pinWrong = 'PIN incorrecto'; pinWait = 'Demasiados intentos: esperá 10 minutos'
     plantOne = 'Plantar un {0}'; emptyText = 'Acá no vive nadie todavía.'; daysShort = '{0} d'; back = 'Volver'; noneHere = 'No hay ningún {0}'; which = '¿Cuál? Agregá arbol, brote u hongo'
     unclear = 'Escribí: estado, regar, jugar, limpiar, siesta, despertar, plantar, nueva <arbol|brote|hongo> [nombre], nombre <nombre>, jardin' }
@@ -350,8 +350,8 @@ function Get-PageLabels {
   $l
 }
 # The pet page for one kind. ConvertTo-Json writes <, > and ' as \u escapes, so the labels cannot close the script they are put in.
-function Get-PetPage([string]$sp, [switch]$Big) {
-  (Get-Content (Join-Path $Base 'pet.html') -Raw -Encoding UTF8).Replace('@LABELS@', ((Get-PageLabels) | ConvertTo-Json -Compress)).Replace('@SPECIES@', $sp).Replace('@KEY@', $PushKey).Replace('@DOID@', $DoId).Replace('@PAGE@', $PageId).Replace('@BIG@', $(if ($Big) { '1' } else { '0' }))
+function Get-PetPage([string]$sp) {
+  (Get-Content (Join-Path $Base 'pet.html') -Raw -Encoding UTF8).Replace('@LABELS@', ((Get-PageLabels) | ConvertTo-Json -Compress)).Replace('@SPECIES@', $sp).Replace('@KEY@', $PushKey).Replace('@DOID@', $DoId)
 }
 # a pet of an older version moves to its kind's file the first time any script runs
 if (Test-Path (Join-Path $Base 'pet.json')) { try { Lock-Pet { Move-OldPet } } catch {} }
