@@ -1,38 +1,40 @@
 <style>
 body{display:flex;gap:10px;padding:8px;box-sizing:border-box;align-items:stretch;user-select:none;-webkit-user-select:none}
-#scene{flex:1.2;min-width:0;position:relative;display:flex;align-items:center;justify-content:center}
+#scene{flex:1.2;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
 #scene svg{width:100%;height:100%;max-height:100%}
-#side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:7px}
 .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-#name{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-#info{font-size:13px;opacity:.7}
-#bars{display:flex;flex-direction:column;gap:6px}
-.bar{display:flex;align-items:center;gap:8px;font-size:13px}
-.bar span{width:68px;flex:none;opacity:.8}
-.bar i{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+#name{font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#info{font-size:12px;opacity:.7}
+#bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px}
+.bar span{width:62px;flex:none;opacity:.8}
+.bar i{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
 .bar u{display:block;height:100%;border-radius:5px;background:#34d399;transition:width .6s}
 .bar u.mid{background:#fbbf24}.bar u.low{background:#ef4444}
-.btns{display:flex;gap:6px}
-button{flex:1;min-width:0;min-height:48px;border:0;border-radius:12px;font:600 13px sans-serif;color:#fff;background:rgba(255,255,255,.1);padding:4px 2px;
+.btns{display:flex;gap:5px}
+button{flex:1;min-width:0;min-height:46px;border:0;border-radius:12px;font:600 12px sans-serif;color:#fff;background:rgba(255,255,255,.1);padding:4px 2px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
-button b{font-size:18px;font-weight:400}
+button b{font-size:17px;font-weight:400}
+button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button:active{transform:scale(.96)}button:disabled{opacity:.35}
-#seedBtn button,#newBtns button{background:#0d9488}
-#newTitle{font-size:14px;opacity:.8}
+button.main{background:#0d9488}
+#gardenBtn{flex:none;min-height:30px;flex-direction:row;gap:6px;background:rgba(255,255,255,.06);font-weight:500}
+#gardenBtn b{font-size:14px}
+#note{font-size:14px;opacity:.8}
 [hidden]{display:none!important}
-#bubble{position:absolute;top:4%;left:50%;transform:translateX(-50%);max-width:90%;background:#fff;color:#111;font:600 14px sans-serif;
-  padding:6px 12px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
+#bubble{position:absolute;top:4%;left:50%;transform:translateX(-50%);max-width:90%;background:#fff;color:#111;font:600 13px sans-serif;
+  padding:5px 11px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s;pointer-events:none}
 #bubble.on{opacity:1}
-#gone{font-size:15px;opacity:.8}
 .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 .happy .bob{animation:hop 1.1s ease-in-out infinite}
-.happy.tree .bob,.happy.mushroom .bob{animation:sway 2.4s ease-in-out infinite}
 .sad .bob,.thirsty .bob{animation:bob 4s ease-in-out infinite}
 .asleep .bob{animation:breathe 3.6s ease-in-out infinite}
 .seed .bob{animation:wobble 2.2s ease-in-out infinite}
 .jump .bob{animation:jump .5s ease-out 2}
+.garden .bob{animation:none}
 .eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:50% 50%}
-.asleep .eyes{animation:none}
+.asleep .eyes,.garden .eyes{animation:none}
 .zz{animation:zz 3s linear infinite;opacity:0}
 .spore{animation:float 4s ease-in-out infinite}
 .rain line{animation:fall .7s linear infinite}
@@ -44,7 +46,6 @@ button:active{transform:scale(.96)}button:disabled{opacity:.35}
 .bolt{animation:bolt 5s steps(1) infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.06,.94)}50%{transform:translateY(-12px) scale(.97,1.04)}}
-@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
 @keyframes wobble{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-7deg)}80%{transform:rotate(6deg)}90%{transform:rotate(-3deg)}}
 @keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
@@ -56,18 +57,20 @@ button:active{transform:scale(.96)}button:disabled{opacity:.35}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes bolt{0%,88%,92%,100%{opacity:0}89%,91%{opacity:1}}
-@media (max-aspect-ratio:1/1){body{flex-direction:column}#scene{flex:1.4}}
+@media (max-aspect-ratio:1/1){body{flex-direction:column}#scene{flex:1.3}}
 </style>
 <div id="scene"><svg viewBox="-100 -110 200 170" aria-hidden="true">
   <defs><clipPath id="cut"><rect x="-100" y="-110" width="200" height="170" rx="12"/></clipPath>
-    <filter id="soft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <filter id="soft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="grey"><feColorMatrix type="saturate" values=".15"/></filter></defs>
   <g clip-path="url(#cut)">
   <rect id="tint" x="-100" y="-110" width="200" height="170"/>
   <g id="sky"></g>
-  <ellipse cx="0" cy="48" rx="56" ry="7" fill="rgba(0,0,0,.25)"/>
+  <ellipse id="shadow" cx="0" cy="48" rx="56" ry="7" fill="rgba(0,0,0,.25)"/>
   <g id="ground"></g>
   <g id="pet"></g>
   <g id="front"></g>
+  <g id="garden"></g>
   </g>
 </svg><div id="bubble"></div></div>
 <div id="side">
@@ -75,26 +78,27 @@ button:active{transform:scale(.96)}button:disabled{opacity:.35}
   <div id="bars"></div>
   <div class="btns" id="btns"></div>
   <div class="btns" id="seedBtn" hidden></div>
-  <div id="gone" hidden></div>
-  <div id="newTitle" hidden></div>
-  <div class="btns" id="newBtns" hidden></div>
+  <div id="note" hidden></div>
+  <div class="btns" id="newBtn" hidden></div>
+  <button id="gardenBtn"><b>&#x1F33F;</b><span></span></button>
 </div>
 <script>
-var L = @LABELS@, KEY = '@KEY@', DO = '@DOID@';
+var L = @LABELS@, SPECIES = '@SPECIES@', KEY = '@KEY@-' + SPECIES, DO = '@DOID@';
+var BASE = { tree: 0, sprout: 10, mushroom: 20 }[SPECIES] || 0;
 var NS = 'http://www.w3.org/2000/svg', $ = function (id) { return document.getElementById(id); };
-var d = null, seenSay = null, busy = false, bubbleTimer = 0, wx = null, drawn = '', skyDrawn = '', sent = { v: 0, at: 0 };
+var d = null, seenSay = null, busy = false, bubbleTimer = 0, wx = null, drawn = '', skyDrawn = '', sent = { v: 0, at: 0 }, showGarden = false;
 function el(tag, a, parent) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
 function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
-function button(parent, icon, text, n) {
+function button(parent, icon, text, n, main) {
   var k = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
-  b.textContent = icon; s.textContent = text; k.appendChild(b); k.appendChild(s);
-  k.onclick = function () { phonebox.run(DO, n); if (n <= 4) hop(); };
+  b.textContent = icon; s.textContent = text; k.appendChild(b); k.appendChild(s); if (main) k.className = 'main';
+  k.onclick = function () { phonebox.run(DO, BASE + n); if (n <= 4) hop(); };
   parent.appendChild(k); return k;
 }
 var bars = {}, barLabel = {};
 ['water', 'sun', 'fun', 'energy'].forEach(function (k) {
   var row = document.createElement('div'); row.className = 'bar';
-  var s = document.createElement('span'); s.textContent = L[k];
+  var s = document.createElement('span'); s.textContent = k === 'sun' && SPECIES === 'mushroom' ? L.shade : L[k];
   var i = document.createElement('i'), u = document.createElement('u'); i.appendChild(u);
   row.appendChild(s); row.appendChild(i); $('bars').appendChild(row); bars[k] = u; barLabel[k] = s;
 });
@@ -102,23 +106,21 @@ button($('btns'), '💧', L.doWater, 1);
 button($('btns'), '⚽', L.play, 2);
 button($('btns'), '🧹', L.wash, 3);
 var napBtn = button($('btns'), '😴', L.sleep, 4);
-button($('seedBtn'), '🌰', L.plantSeed, 5);
-button($('newBtns'), '🌳', L.tree, 6);
-button($('newBtns'), '🌱', L.sprout, 7);
-button($('newBtns'), '🍄', L.mushroom, 8);
-$('newTitle').textContent = L.plantNew;
+button($('seedBtn'), '🌰', L.plantSeed, 5, true);
+button($('newBtn'), { tree: '🌳', sprout: '🌱', mushroom: '🍄' }[SPECIES], L.plantOne.replace('{0}', L[SPECIES].toLowerCase()), 6, true);
+$('gardenBtn').onclick = function () { showGarden = !showGarden; drawn = ''; show(); };
 function hop() { var s = $('scene'); s.classList.remove('jump'); void s.offsetWidth; s.classList.add('jump'); setTimeout(function () { s.classList.remove('jump'); }, 1100); }
 function say(text) {
   var b = $('bubble'); b.textContent = text; b.classList.add('on');
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(function () { b.classList.remove('on'); }, 4000);
 }
-// ------------------------------------------------------------------ the pet
+// ------------------------------------------------------------------ the creatures
 function face(g, x, y, s, mood) {
   var f = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')', fill: '#1f2937', stroke: '#1f2937', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
   var eyes = el('g', { 'class': 'eyes' }, f);
   [-14, 14].forEach(function (x) {
     if (mood === 'happy') el('path', { d: 'M' + (x - 6) + ' 0 Q' + x + ' -8 ' + (x + 6) + ' 0', fill: 'none' }, eyes);
-    else if (mood === 'asleep') el('path', { d: 'M' + (x - 6) + ' -1 Q' + x + ' 4 ' + (x + 6) + ' -1', fill: 'none' }, eyes);
+    else if (mood === 'asleep' || mood === 'gone') el('path', { d: 'M' + (x - 6) + ' -1 Q' + x + ' 4 ' + (x + 6) + ' -1', fill: 'none' }, eyes);
     else {
       var y = mood === 'ok' ? -2 : 1, dy = busy && mood === 'ok' ? 4 : 0;
       el('circle', { cx: x, cy: y + dy, r: 5.5, stroke: 'none' }, eyes);
@@ -128,18 +130,25 @@ function face(g, x, y, s, mood) {
   });
   el('ellipse', { cx: -24, cy: 9, rx: 6, ry: 3.5, fill: '#f9a8d4', stroke: 'none', opacity: .7 }, f);
   el('ellipse', { cx: 24, cy: 9, rx: 6, ry: 3.5, fill: '#f9a8d4', stroke: 'none', opacity: .7 }, f);
-  var m = { happy: 'M-9 10 Q0 22 9 10', ok: 'M-6 11 Q0 16 6 11', sad: 'M-7 16 Q0 9 7 16', thirsty: 'M-4 13 Q0 9 4 13 Q0 17 -4 13', asleep: 'M-3 13 L3 13' }[mood] || 'M-6 11 Q0 16 6 11';
+  var m = { happy: 'M-9 10 Q0 22 9 10', ok: 'M-6 11 Q0 16 6 11', sad: 'M-7 16 Q0 9 7 16', thirsty: 'M-4 13 Q0 9 4 13 Q0 17 -4 13', asleep: 'M-3 13 L3 13', gone: 'M-3 13 L3 13' }[mood] || 'M-6 11 Q0 16 6 11';
   el('path', { d: m, fill: mood === 'happy' ? '#be185d' : 'none' }, f);
   if (mood === 'sad') el('path', { d: 'M-18 4 C-20 9 -22 12 -18 14 C-14 12 -16 9 -18 4Z', fill: '#93c5fd', stroke: 'none' }, f);
 }
 var SCALE = { baby: .55, child: .78, adult: 1 };
+var BODY = 'M-44 14 C-44 -18 -24 -32 0 -32 C24 -32 44 -18 44 14 C44 36 26 44 0 44 C-26 44 -44 36 -44 14Z';
 function grown(g, stage) { var s = SCALE[stage] || 1; return el('g', { transform: 'translate(0 ' + (48 - 48 * s) + ') scale(' + s + ')' }, g); }
+// the round body all three share: feet, body, belly and face
+function body(b, mood, skin, belly, feet) {
+  el('ellipse', { cx: -20, cy: 42, rx: 11, ry: 6, fill: feet }, b); el('ellipse', { cx: 20, cy: 42, rx: 11, ry: 6, fill: feet }, b);
+  el('path', { d: BODY, fill: skin }, b);
+  el('ellipse', { cx: 0, cy: 22, rx: 24, ry: 17, fill: belly }, b);
+}
 function seedling(g, species) {
   el('ellipse', { cx: 0, cy: 44, rx: 34, ry: 10, fill: '#7c4a2d' }, g);
   if (species === 'tree') {
-    el('ellipse', { cx: 0, cy: 30, rx: 13, ry: 16, fill: '#a16207' }, g);
-    el('path', { d: 'M-14 22 Q0 8 14 22 Z', fill: '#713f12' }, g);
-    el('path', { d: 'M0 9 L0 3', stroke: '#713f12', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+    el('ellipse', { cx: 0, cy: 30, rx: 13, ry: 16, fill: '#c08a5b' }, g);
+    el('path', { d: 'M-14 22 Q0 8 14 22 Z', fill: '#8b5a2b' }, g);
+    el('path', { d: 'M0 9 C-2 2 4 -2 8 0', stroke: '#15803d', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g);
   } else if (species === 'mushroom') {
     [[-8, 32, 5], [6, 30, 6], [0, 22, 4], [12, 38, 3], [-14, 38, 3]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: c[2], fill: '#c084fc', 'class': 'spore' }, g); });
   } else {
@@ -147,93 +156,124 @@ function seedling(g, species) {
     el('path', { d: 'M0 26 C-2 16 6 10 12 12 C10 18 4 22 0 26Z', fill: '#22c55e' }, g);
   }
 }
-function sprout(g, v, mood) {
+function sprout(g, v, mood, ground) {
   var b = grown(g, v.stage);
   var st = el('g', { stroke: '#2f855a', 'stroke-width': 3, 'stroke-linecap': 'round', fill: '#48bb78' }, b);
   el('path', { d: 'M0 -26 C0 -36 2 -42 0 -50', fill: 'none' }, st);
   if (v.stage !== 'baby') el('path', { d: 'M0 -46 C-12 -58 -22 -50 -20 -44 C-14 -40 -6 -42 0 -46Z' }, st);
   el('path', { d: 'M0 -50 C10 -64 22 -58 22 -52 C16 -46 6 -46 0 -50Z' }, st);
   if (v.stage === 'adult') el('circle', { cx: 0, cy: -54, r: 6, fill: v.seedReady ? '#a16207' : '#f9a8d4', stroke: v.seedReady ? '#713f12' : '#ec4899' }, st);
-  var dry = mood === 'thirsty';
-  el('ellipse', { cx: -20, cy: 42, rx: 11, ry: 6, fill: '#4fbf9b' }, b); el('ellipse', { cx: 20, cy: 42, rx: 11, ry: 6, fill: '#4fbf9b' }, b);
-  el('path', { d: 'M-44 14 C-44 -18 -24 -32 0 -32 C24 -32 44 -18 44 14 C44 36 26 44 0 44 C-26 44 -44 36 -44 14Z', fill: dry ? '#a7c9a0' : '#6ee7b7' }, b);
-  el('ellipse', { cx: 0, cy: 22, rx: 24, ry: 17, fill: '#a7f3d0' }, b);
+  body(b, mood, mood === 'thirsty' ? '#a7c9a0' : '#6ee7b7', '#a7f3d0', '#4fbf9b');
   face(b, 0, 0, 1, mood);
+  if (!ground) return;
   // the sprouts it leaves around as it grows
   var n = v.stage === 'baby' ? 0 : Math.min(5, v.days);
   [[-74, 1], [70, .8], [-56, .7], [84, .6], [-88, .7]].slice(0, n).forEach(function (p) {
-    var s = el('g', { transform: 'translate(' + p[0] + ' 50) scale(' + p[1] + ')' }, $('ground'));
+    var s = el('g', { transform: 'translate(' + p[0] + ' 50) scale(' + p[1] + ')' }, ground);
     el('path', { d: 'M0 0 L0 -14', stroke: '#2f855a', 'stroke-width': 2.5 }, s);
     el('path', { d: 'M0 -10 C-8 -18 -14 -12 -12 -8 C-8 -6 -4 -8 0 -10Z M0 -14 C8 -22 14 -16 12 -12 C8 -10 4 -12 0 -14Z', fill: '#48bb78' }, s);
     if (mood === 'happy') el('circle', { cx: 0, cy: -16, r: 3, fill: '#fde047' }, s);
   });
 }
+// a round wooden creature with a crown of leaves that grows into a little canopy, and vines as the days go by
 var VINES = [
-  'M-46 -30 C-60 -10 -44 4 -56 26 C-60 36 -54 44 -62 48', 'M46 -30 C60 -12 46 6 58 26 C62 36 56 44 64 48',
-  'M-24 -14 C-30 6 -20 18 -28 34', 'M24 -14 C30 6 22 18 30 34',
+  'M-40 -40 C-58 -20 -46 -4 -56 16 C-60 28 -54 38 -62 48', 'M40 -40 C58 -22 46 -4 58 16 C62 28 56 38 64 48',
+  'M-22 -52 C-36 -30 -50 -30 -48 -10', 'M22 -52 C36 -30 50 -30 48 -10',
   'M-16 46 C-36 50 -52 42 -76 50 C-84 52 -90 48 -96 52', 'M16 46 C36 50 52 42 76 50 C84 52 90 48 96 52'];
-function tree(g, v, mood) {
-  var b = grown(g, v.stage), dry = mood === 'thirsty' || mood === 'sad';
-  var leaf = dry ? '#a3b84a' : '#22c55e', leaf2 = dry ? '#bdc96a' : '#4ade80';
-  el('path', { d: 'M-18 48 C-12 40 -14 20 -11 -18 L11 -18 C14 20 12 40 18 48 Z', fill: '#8b5a2b' }, b);
-  el('path', { d: 'M-18 48 C-24 46 -26 50 -30 50 M18 48 C24 46 26 50 30 50', stroke: '#8b5a2b', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, b);
-  var c = v.stage === 'baby' ? [[0, -34, 26, leaf]] :
-    [[-30, -36, 26, leaf], [30, -36, 26, leaf], [0, -52, 36, leaf2], [-18, -72, 24, leaf2], [18, -72, 24, leaf]];
-  c.forEach(function (k) { el('circle', { cx: k[0], cy: k[1], r: k[2], fill: k[3] }, b); });
-  if (mood === 'happy' && v.stage !== 'baby') [[-34, -44], [26, -62], [8, -82], [40, -30], [-12, -60]].forEach(function (p) {
+function tree(g, v, mood, ground) {
+  var b = grown(g, v.stage), dry = mood === 'thirsty' || mood === 'sad' || mood === 'gone';
+  var leaf = dry ? '#a3b84a' : '#22c55e', leaf2 = dry ? '#c2cc6e' : '#4ade80';
+  if (ground) {
+    var n = v.stage === 'baby' ? 0 : Math.min(6, Math.max(0, v.days - 1));
+    VINES.slice(0, n).forEach(function (p, i) {
+      el('path', { d: p, stroke: '#15803d', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, b);
+      p.match(/-?\d+ -?\d+/g).slice(1).forEach(function (q, j) {
+        if (j % 2) return; var xy = q.split(' ');
+        el('ellipse', { cx: xy[0], cy: xy[1], rx: 4, ry: 2.5, fill: '#4ade80', transform: 'rotate(' + (i % 2 ? 30 : -30) + ' ' + xy[0] + ' ' + xy[1] + ')' }, b);
+      });
+    });
+  }
+  // twig arms with a leaf at the tip
+  [[-1, 'M-40 10 C-52 6 -56 -2 -60 -8'], [1, 'M40 10 C52 6 56 -2 60 -8']].forEach(function (a) {
+    el('path', { d: a[1], stroke: '#8b5a2b', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, b);
+    el('ellipse', { cx: 62 * a[0], cy: -12, rx: 6, ry: 3.5, fill: leaf, transform: 'rotate(' + (a[0] * -35) + ' ' + 62 * a[0] + ' -12)' }, b);
+  });
+  body(b, mood, '#d9a066', '#f1cf9e', '#8b5a2b');
+  el('path', { d: 'M-30 -6 C-34 4 -34 14 -30 24 M30 -6 C34 4 34 14 30 24', stroke: '#b97f45', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, b);
+  var crown = v.stage === 'baby' ? [[-8, -34, 9, leaf], [8, -36, 10, leaf2], [0, -44, 9, leaf]]
+    : v.stage === 'child' ? [[-24, -30, 13, leaf], [24, -30, 13, leaf], [-10, -42, 15, leaf2], [12, -44, 15, leaf], [0, -54, 12, leaf2]]
+    : [[-34, -30, 17, leaf], [34, -30, 17, leaf], [-20, -50, 21, leaf2], [20, -50, 21, leaf], [0, -66, 21, leaf2], [-36, -52, 13, leaf2], [36, -52, 13, leaf2]];
+  crown.forEach(function (k) { el('circle', { cx: k[0], cy: k[1], r: k[2], fill: k[3] }, b); });
+  if (mood === 'happy' && v.stage !== 'baby') [[-30, -44], [22, -60], [4, -76], [38, -34], [-10, -56]].slice(0, v.stage === 'adult' ? 5 : 3).forEach(function (p) {
     el('circle', { cx: p[0], cy: p[1], r: 4, fill: '#f9a8d4' }, b); el('circle', { cx: p[0], cy: p[1], r: 1.6, fill: '#fde047' }, b);
   });
-  if (v.seedReady) [[-26, -16], [22, -14], [0, -24]].forEach(function (p) {
-    el('path', { d: 'M' + p[0] + ' ' + (p[1] - 6) + ' L' + p[0] + ' ' + p[1], stroke: '#713f12', 'stroke-width': 2 }, b);
-    el('ellipse', { cx: p[0], cy: p[1] + 6, rx: 5, ry: 7, fill: '#a16207' }, b);
+  if (v.seedReady) [[-22, -36], [18, -40], [0, -58]].forEach(function (p) {
+    el('ellipse', { cx: p[0], cy: p[1] + 4, rx: 5, ry: 6.5, fill: '#b07a3c' }, b);
+    el('path', { d: 'M' + (p[0] - 6) + ' ' + (p[1] + 1) + ' Q' + p[0] + ' ' + (p[1] - 6) + ' ' + (p[0] + 6) + ' ' + (p[1] + 1) + ' Z', fill: '#7a4a1e' }, b);
   });
-  var n = v.stage === 'baby' ? 0 : Math.min(6, Math.max(0, v.days - 1));
-  VINES.slice(0, n).forEach(function (p, i) {
-    el('path', { d: p, stroke: '#15803d', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, b);
-    var pts = p.match(/-?\d+ -?\d+/g).slice(1);
-    pts.forEach(function (q, j) { if (j % 2) return; var xy = q.split(' '); el('ellipse', { cx: xy[0], cy: xy[1], rx: 4, ry: 2.5, fill: '#4ade80', transform: 'rotate(' + (i % 2 ? 30 : -30) + ' ' + xy[0] + ' ' + xy[1] + ')' }, b); });
-  });
-  face(b, 0, 14, .55, mood);
+  face(b, 0, 4, 1, mood);
 }
-function mushroom(g, v, mood) {
-  var b = grown(g, v.stage), dry = mood === 'thirsty';
-  el('path', { d: 'M-18 48 C-21 24 -17 4 -15 -6 L15 -6 C17 4 21 24 18 48 Z', fill: '#fef3c7' }, b);
-  el('path', { d: 'M-52 -2 C-52 -56 52 -56 52 -2 C32 8 -32 8 -52 -2 Z', fill: dry ? '#b45353' : '#ef4444' }, b);
-  [[-28, -22, 7], [6, -34, 9], [30, -16, 6], [-6, -12, 5]].forEach(function (k) { el('circle', { cx: k[0], cy: k[1], r: k[2], fill: '#fff', opacity: .9 }, b); });
-  face(b, 0, 22, .6, mood);
-  if (v.seedReady) [[-40, -60], [-10, -72], [22, -66], [44, -52]].forEach(function (p, i) {
+// a soft round creature under a big spotted cap, with a family of little ones around it as it grows
+var CAPS = ['#ef4444', '#f97316', '#a855f7', '#eab308', '#ec4899'];
+function shroom(b, mood, stage, cap, dry) {
+  body(b, mood, dry ? '#e9dcc0' : '#fff1d6', '#fffaf0', '#e8c9a0');
+  var w = { baby: 40, child: 50, adult: 58 }[stage] || 58, h = { baby: 34, child: 44, adult: 54 }[stage] || 54;
+  el('path', { d: 'M' + -w + ' -14 C' + -w + ' ' + (-14 - h) + ' ' + w + ' ' + (-14 - h) + ' ' + w + ' -14 C' + (w * .6) + ' -4 ' + (-w * .6) + ' -4 ' + -w + ' -14 Z', fill: dry ? '#b45353' : cap }, b);
+  el('path', { d: 'M' + (-w * .7) + ' -10 Q0 -2 ' + (w * .7) + ' -10', stroke: 'rgba(0,0,0,.12)', 'stroke-width': 3, fill: 'none' }, b);
+  [[-.5, -.5, .14], [.1, -.8, .17], [.55, -.35, .12], [-.12, -.3, .09]].forEach(function (k) { el('circle', { cx: k[0] * w, cy: -14 + k[1] * h, r: k[2] * w, fill: '#fff', opacity: .92 }, b); });
+}
+function mushroom(g, v, mood, ground) {
+  var b = grown(g, v.stage);
+  shroom(b, mood, v.stage, CAPS[0], mood === 'thirsty' || mood === 'gone');
+  face(b, 0, 10, 1, mood);
+  if (v.seedReady) [[-40, -70], [-10, -84], [22, -78], [44, -62]].forEach(function (p, i) {
     el('circle', { cx: p[0], cy: p[1], r: 3, fill: '#e9d5ff', 'class': 'spore', style: 'animation-delay:' + (i * .7) + 's' }, b);
   });
+  if (!ground) return;
   var n = v.stage === 'baby' ? 0 : Math.min(5, v.days);
-  [[-72, .45], [68, .38], [-54, .3], [84, .3], [-88, .34]].slice(0, n).forEach(function (p, i) {
-    var s = el('g', { transform: 'translate(' + p[0] + ' 50) scale(' + p[1] + ')' }, $('ground'));
-    el('path', { d: 'M-8 0 C-9 -12 -7 -20 -6 -24 L6 -24 C7 -20 9 -12 8 0 Z', fill: '#fef3c7' }, s);
-    el('path', { d: 'M-24 -22 C-24 -48 24 -48 24 -22 C14 -18 -14 -18 -24 -22 Z', fill: ['#f97316', '#ef4444', '#a855f7', '#eab308', '#ef4444'][i] }, s);
-    el('circle', { cx: -6, cy: -34, r: 4, fill: '#fff', opacity: .85 }, s);
+  [[-74, .3], [70, .26], [-56, .22], [86, .22], [-88, .24]].slice(0, n).forEach(function (p, i) {
+    var s = el('g', { transform: 'translate(' + p[0] + ' ' + (48 - 48 * p[1]) + ') scale(' + p[1] + ')' }, ground);
+    shroom(s, 'happy', 'baby', CAPS[(i + 1) % CAPS.length], false);
+    face(s, 0, 10, 1, mood === 'asleep' ? 'asleep' : 'happy');
   });
 }
+var DRAW = { tree: tree, sprout: sprout, mushroom: mushroom };
 function drawPet() {
   var g = $('pet'), ground = $('ground'); clear(g); clear(ground);
   var v = d, mood = v.mood;
-  if (v.gone) { el('text', { x: 0, y: 34, 'font-size': 46, 'text-anchor': 'middle' }, g).textContent = '🥀'; return; }
+  if (v.empty) { seedling(el('g', { opacity: .35 }, g), SPECIES); return; }
+  if (v.gone) { var w = el('g', { filter: 'url(#grey)', opacity: .7, transform: 'rotate(8 0 48)' }, g); DRAW[v.species](w, v, 'gone', null); return; }
   var bob = el('g', { 'class': 'bob' }, g);
-  if (v.stage === 'seed') seedling(bob, v.species);
-  else if (v.species === 'tree') tree(bob, v, mood);
-  else if (v.species === 'mushroom') mushroom(bob, v, mood);
-  else sprout(bob, v, mood);
+  if (v.stage === 'seed') seedling(bob, v.species); else DRAW[v.species](bob, v, mood, ground);
   for (var i = 0; i < v.leaves; i++) {
     var x = [-40, 44, -60][i];
     el('path', { d: 'M' + x + ' 50 C' + (x - 10) + ' 44 ' + (x - 4) + ' 36 ' + (x + 8) + ' 38 C' + (x + 8) + ' 46 ' + (x + 4) + ' 50 ' + x + ' 50Z', fill: '#b45309', transform: 'rotate(' + (i * 40 - 20) + ' ' + x + ' 46)' }, ground);
   }
   if (mood === 'asleep') ['z', 'z', 'Z'].forEach(function (z, i) {
-    el('text', { x: 40 + i * 7, y: -40 - i * 9, 'font-size': 14 + i * 3, fill: '#cbd5e1', 'font-weight': 700, 'font-family': 'sans-serif', 'class': 'zz', style: 'animation-delay:' + i + 's' }, g).textContent = z;
+    el('text', { x: 44 + i * 7, y: -44 - i * 9, 'font-size': 14 + i * 3, fill: '#cbd5e1', 'font-weight': 700, 'font-family': 'sans-serif', 'class': 'zz', style: 'animation-delay:' + i + 's' }, g).textContent = z;
   });
-  if (mood === 'thirsty') el('text', { x: 46, y: -50, 'font-size': 22 }, g).textContent = '💧';
+  if (mood === 'thirsty') el('text', { x: 50, y: -54, 'font-size': 22 }, g).textContent = '💧';
   if (busy && v.stage !== 'seed' && mood !== 'asleep') {
-    var l = el('g', { transform: 'translate(66 30)' }, g);
+    var l = el('g', { transform: 'translate(70 30)' }, g);
     el('rect', { x: -14, y: -2, width: 28, height: 16, rx: 2, fill: '#64748b' }, l); el('rect', { x: -12, y: 0, width: 24, height: 11, rx: 1, fill: '#a5f3fc' }, l);
     el('rect', { x: -18, y: 14, width: 36, height: 4, rx: 2, fill: '#475569' }, l);
   }
+}
+// the ones before: up to six, oldest on the left, each with its name and generation
+function drawGarden() {
+  var g = $('garden'); clear(g);
+  var list = (d && d.gardenList) || [];
+  if (!list.length) { el('text', { x: 0, y: 0, 'font-size': 12, fill: '#e2e8f0', 'text-anchor': 'middle', 'font-family': 'sans-serif' }, g).textContent = L.gardenEmpty; return; }
+  var cols = Math.min(3, list.length), rows = Math.ceil(list.length / 3);
+  list.forEach(function (x, i) {
+    var c = i % 3, r = Math.floor(i / 3), cx = (c - (Math.min(3, list.length - r * 3) - 1) / 2) * 62, cy = rows === 1 ? -6 : r ? 36 : -44;
+    var s = rows === 1 ? .5 : .36, cell = el('g', { transform: 'translate(' + cx + ' ' + cy + ')' }, g);
+    var fig = el('g', { transform: 'translate(0 ' + (-48 * s) + ') scale(' + s + ')' }, cell);
+    if (x.reason === 'gone') fig.setAttribute('filter', 'url(#grey)');
+    DRAW[x.species](fig, { stage: 'adult', days: 0, seedReady: x.reason === 'seed' }, x.reason === 'gone' ? 'gone' : 'happy', null);
+    el('text', { x: 0, y: 12, 'font-size': 10, fill: '#f1f5f9', 'text-anchor': 'middle', 'font-family': 'sans-serif', 'font-weight': 700 }, cell).textContent = x.name;
+    el('text', { x: 0, y: 23, 'font-size': 8.5, fill: '#cbd5e1', 'text-anchor': 'middle', 'font-family': 'sans-serif' }, cell).textContent = L.gen.replace('{0}', x.gen) + ' · ' + L.daysShort.replace('{0}', x.days);
+  });
 }
 // ------------------------------------------------------------------ the sky, from the panel's own weather
 function skyKind() {
@@ -260,14 +300,14 @@ function drawSky() {
     [[-40, -96], [10, -100], [60, -90], [86, -70], [-86, -66], [30, -78]].forEach(function (p, i) { el('circle', { cx: p[0], cy: p[1], r: 1.4, fill: '#fff', 'class': 'star', style: 'animation-delay:' + (i * .4) + 's' }, g); });
     if (k === 'clear' || k === 'partly' || k === 'none') el('path', { d: 'M-70 -98 A14 14 0 1 0 -62 -72 A11 11 0 1 1 -70 -98Z', fill: '#fef9c3' }, g);
   } else if (k === 'clear' || k === 'partly' || k === 'none') {
-    var sun = el('g', { transform: 'translate(-74 -84)' }, g), r = el('g', { 'class': 'rays' }, sun);
+    var sun = el('g', { transform: 'translate(-76 -86)' }, g), r = el('g', { 'class': 'rays' }, sun);
     for (var i = 0; i < 8; i++) el('path', { d: 'M0 -18 L0 -24', stroke: '#fde047', 'stroke-width': 3, 'stroke-linecap': 'round', transform: 'rotate(' + i * 45 + ')' }, r);
     el('circle', { r: 13, fill: '#fde047' }, sun);
   }
   var grey = k === 'storm' ? '#64748b' : wet ? '#94a3b8' : '#e2e8f0';
-  if (k === 'partly') cloud(g, -48, -80, .7, '#e2e8f0');
-  if (k === 'cloudy' || wet || k === 'snow') { cloud(g, -56, -86, .8, grey); cloud(g, 34, -92, 1, grey); cloud(g, 80, -74, .6, grey); }
-  if (k === 'storm') el('path', { d: 'M34 -76 L24 -54 L34 -54 L26 -34', stroke: '#fde047', 'stroke-width': 3, fill: 'none', 'class': 'bolt', 'stroke-linejoin': 'round' }, g);
+  if (k === 'partly') cloud(g, -50, -80, .7, '#e2e8f0');
+  if (k === 'cloudy' || wet || k === 'snow') { cloud(g, -60, -88, .8, grey); cloud(g, 40, -94, 1, grey); cloud(g, 84, -74, .6, grey); }
+  if (k === 'storm') el('path', { d: 'M40 -78 L30 -56 L40 -56 L32 -36', stroke: '#fde047', 'stroke-width': 3, fill: 'none', 'class': 'bolt', 'stroke-linejoin': 'round' }, g);
   if (wet) {
     var rain = el('g', { 'class': 'rain', stroke: '#93c5fd', 'stroke-width': k === 'drizzle' ? 1.2 : 2, 'stroke-linecap': 'round', opacity: k === 'drizzle' ? .6 : .85 }, f);
     var n = k === 'drizzle' ? 10 : 18;
@@ -282,33 +322,40 @@ function drawSky() {
 // tells the add-on what the sky is like, when it changes and every half hour: night, cloudy, partly cloudy, sunny or rain
 function report(s) {
   if (s.kind === 'none') return;
-  var v = s.night ? 10 : s.kind === 'clear' ? 13 : s.kind === 'partly' ? 12 : s.kind === 'rain' || s.kind === 'drizzle' || s.kind === 'storm' ? 14 : 11;
+  var v = s.night ? 30 : s.kind === 'clear' ? 33 : s.kind === 'partly' ? 32 : s.kind === 'rain' || s.kind === 'drizzle' || s.kind === 'storm' ? 34 : 31;
   if (v === sent.v && Date.now() - sent.at < 1800000) return;
   sent = { v: v, at: Date.now() }; phonebox.run(DO, v);
 }
 // ------------------------------------------------------------------ the side
 function show() {
   if (!d) return;
-  var v = d, gone = !!v.gone, seed = v.stage === 'seed';
-  document.body.className = v.mood + ' ' + v.species;
-  $('name').textContent = v.name || '';
-  $('info').textContent = gone ? '' : [v.stageLabel, L.gen.replace('{0}', v.gen), v.age, seed ? '' : v.moodLabel, v.garden ? '🌿 ' + v.garden : ''].filter(Boolean).join(' · ');
-  var key = [v.species, v.stage, v.mood, v.days, v.leaves, v.seedReady, gone, busy].join('|');
-  if (key !== drawn) { drawn = key; drawPet(); }
+  var v = d, gone = !!v.gone, empty = !!v.empty, seed = v.stage === 'seed', list = v.gardenList || [];
+  var g = showGarden;
+  document.body.className = (g ? 'garden ' : '') + (empty ? 'empty' : v.mood) + ' ' + SPECIES;
+  $('name').textContent = g ? L.gardenTitle + ' · ' + L[SPECIES] : empty ? L[SPECIES] : v.name || '';
+  $('info').textContent = g || empty || gone ? '' : [v.stageLabel, L.gen.replace('{0}', v.gen), v.age, seed ? '' : v.moodLabel].filter(Boolean).join(' · ');
+  var key = [g, empty, v.species, v.stage, v.mood, v.days, v.leaves, v.seedReady, gone, busy, list.length].join('|');
+  if (key !== drawn) {
+    drawn = key;
+    $('pet').style.display = $('ground').style.display = $('shadow').style.display = g ? 'none' : '';
+    $('garden').style.display = g ? '' : 'none';
+    $('sky').style.display = $('front').style.display = g ? 'none' : '';
+    if (g) drawGarden(); else drawPet();
+  }
   drawSky();
-  barLabel.sun.textContent = v.species === 'mushroom' ? L.shade : L.sun;
   ['water', 'sun', 'fun', 'energy'].forEach(function (k) {
     var n = Math.max(0, Math.min(100, +v[k] || 0)), u = bars[k];
     u.style.width = n + '%'; u.className = n < 25 ? 'low' : n < 55 ? 'mid' : '';
   });
-  $('bars').hidden = seed || gone;
-  $('btns').hidden = gone;
+  $('bars').hidden = g || seed || gone || empty;
+  $('btns').hidden = g || gone || empty;
   [].forEach.call($('btns').children, function (b) { b.disabled = seed; });
   napBtn.querySelector('b').textContent = v.napping ? '☀️' : '😴';
   napBtn.querySelector('span').textContent = v.napping ? L.wake : L.sleep;
-  $('seedBtn').hidden = !v.seedReady || gone;
-  $('gone').hidden = !gone; $('gone').textContent = gone ? L.goneText.replace('{0}', v.name || '') : '';
-  $('newTitle').hidden = !gone; $('newBtns').hidden = !gone;
+  $('seedBtn').hidden = g || !v.seedReady || gone || empty;
+  $('note').hidden = g || !(gone || empty); $('note').textContent = gone ? L.goneText.replace('{0}', v.name || '') : empty ? L.emptyText : '';
+  $('newBtn').hidden = g || !(gone || empty);
+  $('gardenBtn').querySelector('span').textContent = g ? L.back : L.gardenTitle + (list.length ? ' (' + (v.gardenCount || list.length) + ')' : '');
 }
 phonebox.on('push', function (p) {
   var i = p && p[KEY], n = i && (i.data || i);

@@ -1,7 +1,7 @@
 # PhoneBox Pet
 
 An unofficial [PhoneBox](https://github.com/ersinkoc/phonebox) add-on for Windows: a small plant creature to look after
-on the panel. Pick a **tree**, a **sprout** or a **mushroom**: it sprouts from a seed, grows, gets thirsty and bored,
+on the panel. Grow a **tree**, a **sprout** and a **mushroom**, one of each at a time, side by side: each sprouts from a seed, grows, gets thirsty and bored,
 sleeps, and after three weeks gives a seed for its next generation. It lives under the real sky: the panel's own weather
 shows as sun, clouds, mist, fog, drizzle, rain, snow, storms or a night sky, and the sun (or the shade, for a mushroom)
 and the rain count for it.
@@ -30,20 +30,31 @@ Maintained by [Varucard](https://github.com/Varucard). Windows only (Windows Pow
   computer is busy.
 - PhoneBox tells you once when it is thirsty, bored, needs cleaning or has a seed (not at night), and again only after
   you have seen to it.
-- With no water for two days it dries up. The page then offers a new tree, sprout or mushroom.
-- Every pet that gave a seed, dried up or made room for another stays in the **garden**, with its days and generation.
+- With no water for two days it dries up. Its spot then offers a new one of the same kind.
+- Every pet that gave a seed, dried up or made room for another stays in its kind's **garden** (the 🌿 button), with its
+  days and generation.
 - Time passes while the computer is off, too: when it is back, the hours it was away count.
 
-From the computer, open **PhoneBox Pet** on the desktop: the same buttons, a new pet of any kind with a name of your own
-or a random one, a new name, and the garden. Or use `%LOCALAPPDATA%\PhoneBoxPet\pet.cmd`:
+From the computer, open **PhoneBox Pet** on the desktop: a tab for each kind, the same buttons, a new pet with a name of
+your own or a random one, a new name, and that kind's garden. Or use `%LOCALAPPDATA%\PhoneBoxPet\pet.cmd`
+(without a kind, the buttons go to every pet):
 
 ```text
-pet                 how it is
-pet water | play | clean | nap | wake | plant
-pet new tree Lola   a new one (add "yes" while the one there is still alive; it goes to the garden)
-pet name Lola
-pet garden
+pet [tree|sprout|mushroom]           how they are
+pet water | play | clean | nap | wake [kind]
+pet plant [kind]                     plant the seed it gave
+pet new tree Lola                    a new one (add "yes" while the one there is still alive; it goes to the garden)
+pet name tree Lola
+pet garden [kind]
 ```
+
+### On a phone without PhoneBox
+
+In the window, **On the phone, without PhoneBox → Turn on** starts a small web page on this computer (port 8790) and
+shows its address and a PIN. Open the address in the phone's browser, on the same Wi-Fi, and type the PIN once; *Add to
+Home screen* makes it look like an app. The screen is split in three, one pet each; a double tap on one makes it fill
+the screen, and another brings the three back. Windows may ask to let it through the firewall: allow private networks
+only. **Turn off** stops it and forgets the PIN and every phone that used it. Notifications still need PhoneBox.
 
 Spanish words work too (`estado`, `regar`, `jugar`, `limpiar`, `siesta`, `despertar`, `plantar`, `nueva arbol|brote|hongo`,
 `nombre`, `jardin`).
@@ -71,23 +82,27 @@ PhoneBox must be running. It removes everything below, the pet included.
 
 ## What it does on your computer
 
-- **PhoneBox settings it changes:** adds one page, `pet-addon` (a Custom HTML widget that draws the pet), and one
-  shortcut, `pet-addon-do`, which the page's buttons run with a number (1 to 8, see `do.ps1`), through `PUT /api/settings`. Installing keeps a copy of `config.json` in its folder; that copy can hold your PhoneBox keys, and
+- **PhoneBox settings it changes:** adds one page, `pet-addon` (three Custom HTML widgets, one for each kind), and one
+  shortcut, `pet-addon-do`, which the page's buttons run with a number (1 to 34, see `do.ps1`), through `PUT /api/settings`. Installing keeps a copy of `config.json` in its folder; that copy can hold your PhoneBox keys, and
   is deleted on removal.
-- **What it sends to PhoneBox:** the pet's name, stage, age, mood and needs as the pushed value `pet-addon` every minute,
+- **What it sends to PhoneBox:** the pet's name, stage, age, mood and needs as the pushed values `pet-addon-tree`, `pet-addon-sprout` and `pet-addon-mushroom` every minute,
   and a notification when it needs something.
 - **What the page reads:** the pushed value above, whether an AI session is busy (PhoneBox's own work data) and the
   panel's weather; it tells the add-on only what the sky is like (night, cloudy, partly cloudy, sunny or rain), through
-  the same shortcut (10 to 14), at most every half hour unless it changes.
-- **Files:** `%LOCALAPPDATA%\PhoneBoxPet`, with the pet in `pet.json` and the garden in `garden.json`.
-- **Windows:** a shortcut in the Startup folder and another on the desktop, and a background PowerShell process.
+  the same shortcut (30 to 34), at most every half hour unless it changes.
+- **Files:** `%LOCALAPPDATA%\PhoneBoxPet`, with the pets in `pet-<kind>.json`, the garden in `garden.json`, the sky in
+  `sky.json` and, while the phone page is on, its port, PIN and key in `web.json`.
+- **Windows:** a shortcut in the Startup folder and another on the desktop, and a background PowerShell process (two while the phone page is on).
+- **Phone page:** off unless turned on in the window. Then it listens on port 8790 on every network the computer is on,
+  as plain HTTP: without the PIN or the key a phone got with it, it shows only the PIN form and the icon, and it locks
+  for 10 minutes after five wrong PINs. Use it on your home Wi-Fi, not on a public one.
 - **What it sends outside the PC:** nothing of its own; it only calls the local agent on `127.0.0.1`. PhoneBox shows the
   pet on your paired phone.
 
 ## Limits
 
 - The computer must be on and you signed in for the notifications; the pet's time counts anyway.
-- One pet at a time.
+- One pet of each kind at a time.
 - Night is fixed from 23:00 to 7:00 (`$NightFrom` and `$NightTo` in `common.ps1`).
 
 ## License
