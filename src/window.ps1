@@ -6,7 +6,7 @@ Add-Type -Namespace PB -Name Win -MemberDefinition '[DllImport("user32.dll")] pu
 $v = New-Object Windows.Forms.Form -Property @{ Text = $T.title; ClientSize = '480,650'; StartPosition = 'CenterScreen'; FormBorderStyle = 'FixedSingle'; MaximizeBox = $false; Font = (New-Object Drawing.Font 'Segoe UI', 10) }
 $v.Icon = New-Object Drawing.Icon (Join-Path $Base 'pet.ico')
 function Put($type, $p, $parent = $v) { $c = New-Object "Windows.Forms.$type" -Property $p; $parent.Controls.Add($c); $c }
-$images = @{}; foreach ($s in $Kinds) { $images[$s] = [Drawing.Image]::FromFile((Join-Path $Base "$s.png")) }
+$images = @{}; foreach ($s in $Kinds) { $images[$s] = [Drawing.Image]::FromStream((New-Object IO.MemoryStream (, [IO.File]::ReadAllBytes((Join-Path $Base "$s.png"))))) }
 # one tab for each kind
 $tabs = @{}; $x = 12
 foreach ($s in $Kinds) {

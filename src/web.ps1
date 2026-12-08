@@ -24,7 +24,7 @@ function Query([string]$q, [string]$name) {
   ''
 }
 $htmlHead = '<!doctype html><html lang="' + $Lang + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a">' +
-  '<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.png"><title>' + $T.title + '</title>' +
+  '<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon-192.png"><title>' + $T.title + '</title>' +
   '<style>:root{color-scheme:dark}html,body{margin:0;background:#0f172a;color:#eef2f6;font-family:Roboto,"Segoe UI",system-ui,sans-serif}</style>'
 $login = $htmlHead + '<style>form{max-width:320px;margin:20vh auto;padding:0 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
 input,button{font:600 22px sans-serif;padding:12px;border-radius:12px;border:0}input{text-align:center;letter-spacing:6px;background:#1e293b;color:#fff}
@@ -39,7 +39,8 @@ body.zoom iframe{flex:0;border:0}body.zoom iframe.big{flex:1}</style>' +
   '<script>addEventListener("message",function(e){var m=e.data;if(!m||m.pbpet!=="zoom"||e.origin!==location.origin)return;
 var f=document.getElementById(m.sp);if(!f)return;var on=!f.classList.contains("big");
 [].forEach.call(document.querySelectorAll("iframe"),function(x){x.classList.remove("big")});
-document.body.classList.toggle("zoom",on);if(on)f.classList.add("big")})</script>'
+document.body.classList.toggle("zoom",on);if(on)f.classList.add("big")});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){})</script>'
 # the frame of one pet: PhoneBox's window.phonebox, here asking this page for the pets every few seconds
 $shim = '<script>(function(){var subs={},SP=@SP@,KEY=@KEY@;function emit(k,v){(subs[k]||[]).forEach(function(f){try{f(v)}catch(e){}})}
 var SKY={sunny:[0,1],partly:[2,1],cloudy:[3,1],rain:[63,1],night:[0,0]};
@@ -51,8 +52,12 @@ var last=0;addEventListener("touchend",function(e){if(e.target.closest("button")
 addEventListener("dblclick",function(e){if(!e.target.closest("button"))zoom()});
 function zoom(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)}})()</script>'
 $shim = $htmlHead.Replace('<link rel="manifest" href="/manifest.json">', '') + '<style>html,body{height:100%;overflow:hidden}</style>' + $shim
-$manifest = @{ name = "PhoneBox Pet"; short_name = $T.title; start_url = '/'; display = 'standalone'; background_color = '#0f172a'; theme_color = '#0f172a'; icons = @(@{ src = '/icon.png'; sizes = '256x256'; type = 'image/png' }) } | ConvertTo-Json -Compress
+$manifest = @{ id = '/'; name = 'PhoneBox Pet'; short_name = $T.title; start_url = '/'; scope = '/'; display = 'standalone'; orientation = 'portrait'; background_color = '#0f172a'; theme_color = '#0f172a'
+  icons = @(@{ src = '/icon-192.png'; sizes = '192x192'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'maskable' }) } | ConvertTo-Json -Compress
 $icon = [IO.File]::ReadAllBytes((Join-Path $Base 'pet.png'))
+$icons = @{ '/icon-192.png' = [IO.File]::ReadAllBytes((Join-Path $Base 'app-192.png')); '/icon-512.png' = [IO.File]::ReadAllBytes((Join-Path $Base 'app-512.png')) }
+# Chrome installs a page as an app only with a service worker; this one just lets every request through
+$sw = 'self.addEventListener("install",function(){self.skipWaiting()});self.addEventListener("activate",function(e){e.waitUntil(clients.claim())});self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request))});'
 # what the page shows: each kind's spot (a pet or an empty spot, with its garden) and what the sky was like last
 function Get-State {
   $pets = @{}; foreach ($sp in $Kinds) { $pets[$sp] = Get-SlotView $sp }
@@ -86,6 +91,8 @@ while ($true) {
     if (-not $w) { break }   # turned off in the window
     $ok = $cookie -match ('(^|;\s*)pbpet=' + [regex]::Escape($w.key) + '(;|$)')
     if ($path -eq '/icon.png') { Send $st 200 'image/png' $icon }
+    elseif ($icons.ContainsKey($path)) { Send $st 200 'image/png' $icons[$path] }
+    elseif ($path -eq '/sw.js') { Send $st 200 'text/javascript; charset=utf-8' $sw @('Service-Worker-Allowed: /') }
     elseif ($path -eq '/manifest.json') { Send $st 200 'application/manifest+json' $manifest }
     elseif ($path -eq '/login' -and $method -eq 'POST') {
       $body = $req.Substring($headEnd + 4)

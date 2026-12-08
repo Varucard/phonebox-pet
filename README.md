@@ -52,7 +52,9 @@ pet garden [kind]
 
 In the window, **On the phone, without PhoneBox → Turn on** starts a small web page on this computer (port 8790) and
 shows its address and a PIN. Open the address in the phone's browser, on the same Wi-Fi, and type the PIN once; *Add to
-Home screen* makes it look like an app. The screen is split in three, one pet each; a double tap on one makes it fill
+Home screen* adds a shortcut. To install it as an app (in the app drawer, without the browser bar), Chrome needs to trust
+the address first, because it is plain HTTP on your network: open `chrome://flags/#unsafely-treat-insecure-origin-as-secure`,
+enable it, add the address (for example `http://192.168.1.20:8790`), relaunch Chrome, and choose *Install app* in the menu. The screen is split in three, one pet each; a double tap on one makes it fill
 the screen, and another brings the three back. Windows may ask to let it through the firewall: allow private networks
 only. **Turn off** stops it and forgets the PIN and every phone that used it. Notifications still need PhoneBox.
 

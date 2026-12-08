@@ -62,7 +62,14 @@ button.main{background:#0d9488}
 <div id="scene"><svg viewBox="-100 -110 200 170" aria-hidden="true">
   <defs><clipPath id="cut"><rect x="-100" y="-110" width="200" height="170" rx="12"/></clipPath>
     <filter id="soft" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
-    <filter id="grey"><feColorMatrix type="saturate" values=".15"/></filter></defs>
+    <filter id="grey"><feColorMatrix type="saturate" values=".15"/></filter>
+    <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#3a2f28"/><stop offset=".45" stop-color="#76655a"/><stop offset=".7" stop-color="#5f4f44"/><stop offset="1" stop-color="#33291f"/></linearGradient>
+    <linearGradient id="barkDry" x1="0" x2="1"><stop offset="0" stop-color="#4a443f"/><stop offset=".45" stop-color="#8b847d"/><stop offset="1" stop-color="#433d38"/></linearGradient>
+    <radialGradient id="cap" cx=".4" cy=".25" r=".85"><stop offset="0" stop-color="#b4703f"/><stop offset=".55" stop-color="#7a3e22"/><stop offset="1" stop-color="#3f1f10"/></radialGradient>
+    <radialGradient id="capDry" cx=".4" cy=".25" r=".85"><stop offset="0" stop-color="#b8a487"/><stop offset="1" stop-color="#6b5a45"/></radialGradient>
+    <linearGradient id="stalk" x1="0" x2="1"><stop offset="0" stop-color="#b3a183"/><stop offset=".4" stop-color="#f2e9d4"/><stop offset="1" stop-color="#a4917a"/></linearGradient>
+    <linearGradient id="stalkDry" x1="0" x2="1"><stop offset="0" stop-color="#8f8068"/><stop offset=".4" stop-color="#cfc2a6"/><stop offset="1" stop-color="#857560"/></linearGradient></defs>
   <g clip-path="url(#cut)">
   <rect id="tint" x="-100" y="-110" width="200" height="170"/>
   <g id="sky"></g>
@@ -150,7 +157,7 @@ function seedling(g, species) {
     el('path', { d: 'M-14 22 Q0 8 14 22 Z', fill: '#8b5a2b' }, g);
     el('path', { d: 'M0 9 C-2 2 4 -2 8 0', stroke: '#15803d', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g);
   } else if (species === 'mushroom') {
-    [[-8, 32, 5], [6, 30, 6], [0, 22, 4], [12, 38, 3], [-14, 38, 3]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: c[2], fill: '#c084fc', 'class': 'spore' }, g); });
+    [[-8, 32, 3], [6, 30, 3.5], [0, 22, 2.5], [12, 38, 2], [-14, 38, 2]].forEach(function (c) { el('circle', { cx: c[0], cy: c[1], r: c[2], fill: '#d9f99d', filter: 'url(#glow)', 'class': 'spore' }, g); });
   } else {
     el('ellipse', { cx: 0, cy: 34, rx: 12, ry: 9, fill: '#86efac' }, g);
     el('path', { d: 'M0 26 C-2 16 6 10 12 12 C10 18 4 22 0 26Z', fill: '#22c55e' }, g);
@@ -175,66 +182,153 @@ function sprout(g, v, mood, ground) {
     if (mood === 'happy') el('circle', { cx: 0, cy: -16, r: 3, fill: '#fde047' }, s);
   });
 }
-// a round wooden creature with a crown of leaves that grows into a little canopy, and vines as the days go by
-var VINES = [
-  'M-40 -40 C-58 -20 -46 -4 -56 16 C-60 28 -54 38 -62 48', 'M40 -40 C58 -22 46 -4 58 16 C62 28 56 38 64 48',
-  'M-22 -52 C-36 -30 -50 -30 -48 -10', 'M22 -52 C36 -30 50 -30 48 -10',
+// ------- the tree and the mushroom: forest spirits, bark and fungus with eyes that glow
+function rnd(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function leaves(p, cx, cy, r, n, cols, seed) {
+  var R = rnd(seed);
+  el('ellipse', { cx: cx, cy: cy, rx: r * .8, ry: r * .65, fill: cols[0], opacity: .7 }, p);
+  for (var i = 0; i < n; i++) {
+    var a = R() * 6.283, q = Math.sqrt(R()) * r, x = (cx + Math.cos(a) * q).toFixed(1), y = (cy + Math.sin(a) * q * .8).toFixed(1);
+    el('path', { d: 'M' + x + ' ' + y + ' q2.4 -3 5.6 0 q-3.2 3 -5.6 0Z', fill: cols[1 + Math.floor(R() * (cols.length - 1))], transform: 'rotate(' + Math.round(R() * 360) + ' ' + x + ' ' + y + ')' }, p);
+  }
+}
+// deep-set eyes with a light in them, under a heavy brow, and a mouth like a crack
+function spiritFace(b, y, gap, mood, glow, shade, ridge, mouthY, s) {
+  var f = el('g', { transform: 'translate(0 ' + y + ') scale(' + s + ')' }, b);
+  var lit = mood !== 'asleep' && mood !== 'gone', col = mood === 'thirsty' ? '#fbbf24' : mood === 'sad' ? '#93c5fd' : glow, dy = busy && mood === 'ok' ? 1.5 : 0;
+  [-gap, gap].forEach(function (x) {
+    var inner = x < 0 ? 1 : -1;
+    el('ellipse', { cx: x, cy: 0, rx: 7.5, ry: 5.5, fill: shade }, f);
+    if (lit) {
+      var ry = mood === 'thirsty' ? 1.6 : mood === 'happy' ? 2.2 : 3, tilt = mood === 'sad' ? inner * -14 : 0;
+      var eye = mood === 'happy' ? 'M' + (x - 5) + ' 1.5 Q' + x + ' -4 ' + (x + 5) + ' 1.5 Q' + x + ' -1 ' + (x - 5) + ' 1.5Z'
+        : 'M' + (x - 5) + ' ' + dy + ' Q' + x + ' ' + (dy - ry * 1.4) + ' ' + (x + 5) + ' ' + dy + ' Q' + x + ' ' + (dy + ry) + ' ' + (x - 5) + ' ' + dy + 'Z';
+      var e = el('g', { transform: 'rotate(' + tilt + ' ' + x + ' 0)' }, f);
+      el('path', { d: eye, fill: col, filter: 'url(#glow)' }, e);
+      el('ellipse', { cx: x, cy: dy - .3, rx: 1.6, ry: 1, fill: '#fff', opacity: .9 }, e);
+    } else el('path', { d: 'M' + (x - 5) + ' 0 Q' + x + ' 2.5 ' + (x + 5) + ' 0', stroke: '#0c0a09', 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round' }, f);
+    var lift = mood === 'sad' ? -3 : mood === 'happy' ? -1 : 1;
+    el('path', { d: 'M' + (x - 10 * inner * -1) + ' -6 Q' + x + ' -10 ' + (x + 9 * inner) + ' ' + (-6 + lift), stroke: ridge, 'stroke-width': 3.2, fill: 'none', 'stroke-linecap': 'round' }, f);
+  });
+  var m = { happy: 'M-8 0 Q0 5 8 0', sad: 'M-7 3 Q0 -2 7 3', thirsty: 'M-3 1 Q0 -2 3 1 Q0 4 -3 1' }[mood] || 'M-6 1 Q0 2 6 1';
+  el('path', { d: m, transform: 'translate(0 ' + mouthY + ')', stroke: '#0c0a09', 'stroke-width': 2, fill: mood === 'thirsty' ? '#0c0a09' : 'none', 'stroke-linecap': 'round' }, f);
+}
+var IVY = [
+  'M-30 46 C-30 34 -36 26 -32 14', 'M30 46 C32 34 26 24 32 12',
   'M-16 46 C-36 50 -52 42 -76 50 C-84 52 -90 48 -96 52', 'M16 46 C36 50 52 42 76 50 C84 52 90 48 96 52'];
 function tree(g, v, mood, ground) {
-  var b = grown(g, v.stage), dry = mood === 'thirsty' || mood === 'sad' || mood === 'gone';
-  var leaf = dry ? '#a3b84a' : '#22c55e', leaf2 = dry ? '#c2cc6e' : '#4ade80';
+  var b = el('g', { transform: 'translate(0 8) scale(.84)' }, grown(g, v.stage)), st = v.stage, dry = mood === 'thirsty' || mood === 'sad' || mood === 'gone';
+  var cols = dry ? ['#3f3418', '#7c6428', '#a07a30', '#6b5a2a', '#8f5a24'] : ['#1f3514', '#3f6212', '#4d7c0f', '#65a30d', '#ca8a04', '#d97706', '#ea580c'];
+  var k = dry ? .5 : 1, ink = '#2a211c', bark = dry ? 'url(#barkDry)' : 'url(#bark)', limb = dry ? '#6b625a' : '#57483e';
+  // roots for feet
+  [-1, 1].forEach(function (s) {
+    var r = el('g', { transform: 'scale(' + s + ' 1)', fill: bark, stroke: ink, 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, b);
+    el('path', { d: 'M-27 16 C-28 30 -32 40 -44 48 C-36 46 -30 49 -24 46 C-19 49 -13 49 -7 47 C-10 38 -10 28 -8 18Z' }, r);
+    el('path', { d: 'M-40 47 C-48 46 -52 48 -58 47 M-22 47 C-24 50 -28 50 -30 52', fill: 'none', 'stroke-width': 1.6 }, r);
+  });
+  // long branch arms with a tuft of leaves on each forearm
+  if (st !== 'baby') [-1, 1].forEach(function (s, i) {
+    var a = el('g', { transform: 'scale(' + s + ' 1)' }, b);
+    el('path', { d: 'M-28 -30 C-46 -26 -56 -10 -56 10 C-56 18 -58 24 -60 28', stroke: limb, 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }, a);
+    el('path', { d: 'M-34 -28 C-48 -22 -54 -8 -54 8', stroke: ink, 'stroke-width': 1.2, fill: 'none', opacity: .6 }, a);
+    el('path', { d: 'M-60 27 L-68 37 M-60 28 L-61 40 M-59 27 L-52 37', stroke: limb, 'stroke-width': 3, 'stroke-linecap': 'round' }, a);
+    leaves(a, -54, -6, st === 'adult' ? 10 : 7, Math.round((st === 'adult' ? 24 : 12) * k), cols, 11 + i);
+  });
+  // antler branches out of the head
+  if (st !== 'baby') {
+    var br = el('g', { stroke: limb, fill: 'none', 'stroke-linecap': 'round' }, b);
+    el('path', { d: 'M-18 -46 C-22 -60 -30 -70 -34 -86', 'stroke-width': 5 }, br); el('path', { d: 'M-26 -66 C-36 -68 -42 -74 -48 -82', 'stroke-width': 3 }, br);
+    el('path', { d: 'M16 -46 C20 -62 26 -72 28 -88', 'stroke-width': 5 }, br); el('path', { d: 'M23 -66 C32 -66 40 -72 46 -80', 'stroke-width': 3 }, br);
+  }
+  // the trunk, with its grain and a knot
+  el('path', { d: 'M-30 -46 C-40 -20 -38 4 -28 22 C-14 28 14 28 28 22 C38 4 40 -20 30 -46 C16 -55 -16 -55 -30 -46Z', fill: bark, stroke: ink, 'stroke-width': 1.5 }, b);
+  ['M-21 -42 C-25 -18 -23 2 -17 20', 'M-9 -46 C-12 -36 -8 -38 -10 -36', 'M13 -44 C17 -36 15 -38 14 -36', 'M24 -32 C29 -14 26 4 21 18', 'M-28 -12 C-30 0 -27 8 -23 14', 'M6 -2 C2 8 8 14 4 22', 'M-6 0 C-10 10 -6 16 -10 22'].forEach(function (p) {
+    el('path', { d: p, stroke: ink, 'stroke-width': 1.3, fill: 'none', opacity: .65, 'stroke-linecap': 'round' }, b);
+  });
+  el('ellipse', { cx: 19, cy: 10, rx: 4, ry: 3, fill: 'none', stroke: ink, 'stroke-width': 1.3, opacity: .8 }, b);
+  // moss on the shoulders, and the ivy that climbs as the days go by
+  if (!dry) [[-26, -42, 9], [24, -44, 8]].forEach(function (m) { el('ellipse', { cx: m[0], cy: m[1], rx: m[2], ry: 4, fill: '#4d6b1f', opacity: .85 }, b); });
   if (ground) {
-    var n = v.stage === 'baby' ? 0 : Math.min(6, Math.max(0, v.days - 1));
-    VINES.slice(0, n).forEach(function (p, i) {
-      el('path', { d: p, stroke: '#15803d', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round' }, b);
+    var n = st === 'baby' ? 0 : Math.min(4, Math.max(0, v.days - 1));
+    IVY.slice(0, n).forEach(function (p, i) {
+      el('path', { d: p, stroke: '#14532d', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, b);
       p.match(/-?\d+ -?\d+/g).slice(1).forEach(function (q, j) {
-        if (j % 2) return; var xy = q.split(' ');
-        el('ellipse', { cx: xy[0], cy: xy[1], rx: 4, ry: 2.5, fill: '#4ade80', transform: 'rotate(' + (i % 2 ? 30 : -30) + ' ' + xy[0] + ' ' + xy[1] + ')' }, b);
+        var xy = q.split(' ');
+        el('path', { d: 'M' + xy[0] + ' ' + xy[1] + ' c-3 -3 -6 0 -3 3 l3 3 l3 -3 c3 -3 0 -6 -3 -3Z', fill: j % 2 ? '#166534' : '#15803d', transform: 'rotate(' + (i * 47 + j * 70) + ' ' + xy[0] + ' ' + xy[1] + ')' }, b);
       });
     });
   }
-  // twig arms with a leaf at the tip
-  [[-1, 'M-40 10 C-52 6 -56 -2 -60 -8'], [1, 'M40 10 C52 6 56 -2 60 -8']].forEach(function (a) {
-    el('path', { d: a[1], stroke: '#8b5a2b', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, b);
-    el('ellipse', { cx: 62 * a[0], cy: -12, rx: 6, ry: 3.5, fill: leaf, transform: 'rotate(' + (a[0] * -35) + ' ' + 62 * a[0] + ' -12)' }, b);
+  // leaves: on the antlers, a sprig on a young one, and an autumn beard under the mouth
+  if (st === 'baby') { el('path', { d: 'M0 -50 C0 -58 2 -62 0 -68', stroke: limb, 'stroke-width': 3, fill: 'none' }, b); leaves(b, 0, -70, 8, Math.round(14 * k), cols, 5); }
+  else {
+    var big = st === 'adult';
+    leaves(b, -36, -86, big ? 13 : 9, Math.round((big ? 30 : 16) * k), cols, 1); leaves(b, 30, -88, big ? 13 : 9, Math.round((big ? 30 : 16) * k), cols, 2);
+    leaves(b, -48, -80, big ? 8 : 6, Math.round((big ? 14 : 8) * k), cols, 3); leaves(b, 46, -78, big ? 8 : 6, Math.round((big ? 14 : 8) * k), cols, 4);
+  }
+  spiritFace(b, -24, 11, mood, '#67e8f9', '#140f0c', ink, 15, 1);
+  el('path', { d: 'M-3 -27 C-4 -20 -6 -16 -2 -13 C2 -12 5 -15 3 -20', fill: dry ? '#7d756d' : '#6f5d50', stroke: ink, 'stroke-width': 1.1 }, b);
+  if (st !== 'baby') [[0, 5, 8, 16], [-5, 13, 7, 13], [4, 20, 6, 10], [0, 26, 4, 7]].slice(0, st === 'adult' ? 4 : 2).forEach(function (c, i) {
+    leaves(b, c[0], c[1], c[2], Math.round(c[3] * k), cols, 21 + i);
   });
-  body(b, mood, '#d9a066', '#f1cf9e', '#8b5a2b');
-  el('path', { d: 'M-30 -6 C-34 4 -34 14 -30 24 M30 -6 C34 4 34 14 30 24', stroke: '#b97f45', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, b);
-  var crown = v.stage === 'baby' ? [[-8, -34, 9, leaf], [8, -36, 10, leaf2], [0, -44, 9, leaf]]
-    : v.stage === 'child' ? [[-24, -30, 13, leaf], [24, -30, 13, leaf], [-10, -42, 15, leaf2], [12, -44, 15, leaf], [0, -54, 12, leaf2]]
-    : [[-34, -30, 17, leaf], [34, -30, 17, leaf], [-20, -50, 21, leaf2], [20, -50, 21, leaf], [0, -66, 21, leaf2], [-36, -52, 13, leaf2], [36, -52, 13, leaf2]];
-  crown.forEach(function (k) { el('circle', { cx: k[0], cy: k[1], r: k[2], fill: k[3] }, b); });
-  if (mood === 'happy' && v.stage !== 'baby') [[-30, -44], [22, -60], [4, -76], [38, -34], [-10, -56]].slice(0, v.stage === 'adult' ? 5 : 3).forEach(function (p) {
-    el('circle', { cx: p[0], cy: p[1], r: 4, fill: '#f9a8d4' }, b); el('circle', { cx: p[0], cy: p[1], r: 1.6, fill: '#fde047' }, b);
+  if (mood === 'happy' && st !== 'baby') [[-32, -92], [26, -94], [-44, -82], [48, -80], [-50, -4], [52, -8]].slice(0, st === 'adult' ? 6 : 3).forEach(function (p) {
+    for (var j = 0; j < 5; j++) el('ellipse', { cx: p[0], cy: p[1] - 2, rx: 1.3, ry: 2.2, fill: '#fef3c7', transform: 'rotate(' + j * 72 + ' ' + p[0] + ' ' + p[1] + ')' }, b);
+    el('circle', { cx: p[0], cy: p[1], r: 1, fill: '#facc15' }, b);
   });
-  if (v.seedReady) [[-22, -36], [18, -40], [0, -58]].forEach(function (p) {
-    el('ellipse', { cx: p[0], cy: p[1] + 4, rx: 5, ry: 6.5, fill: '#b07a3c' }, b);
-    el('path', { d: 'M' + (p[0] - 6) + ' ' + (p[1] + 1) + ' Q' + p[0] + ' ' + (p[1] - 6) + ' ' + (p[0] + 6) + ' ' + (p[1] + 1) + ' Z', fill: '#7a4a1e' }, b);
+  if (v.seedReady) [[-30, -76], [24, -78], [-56, 6], [56, 4]].forEach(function (p) {
+    el('path', { d: 'M' + p[0] + ' ' + (p[1] - 4) + ' L' + p[0] + ' ' + p[1], stroke: limb, 'stroke-width': 1 }, b);
+    el('ellipse', { cx: p[0], cy: p[1] + 5, rx: 3.6, ry: 5, fill: '#9a6b35', stroke: '#5c3d1b', 'stroke-width': .8 }, b);
+    el('path', { d: 'M' + (p[0] - 4.4) + ' ' + (p[1] + 2.5) + ' Q' + p[0] + ' ' + (p[1] - 2.5) + ' ' + (p[0] + 4.4) + ' ' + (p[1] + 2.5) + ' Z', fill: '#5c3d1b' }, b);
   });
-  face(b, 0, 4, 1, mood);
 }
-// a soft round creature under a big spotted cap, with a family of little ones around it as it grows
-var CAPS = ['#ef4444', '#f97316', '#a855f7', '#eab308', '#ec4899'];
-function shroom(b, mood, stage, cap, dry) {
-  body(b, mood, dry ? '#e9dcc0' : '#fff1d6', '#fffaf0', '#e8c9a0');
-  var w = { baby: 40, child: 50, adult: 58 }[stage] || 58, h = { baby: 34, child: 44, adult: 54 }[stage] || 54;
-  el('path', { d: 'M' + -w + ' -14 C' + -w + ' ' + (-14 - h) + ' ' + w + ' ' + (-14 - h) + ' ' + w + ' -14 C' + (w * .6) + ' -4 ' + (-w * .6) + ' -4 ' + -w + ' -14 Z', fill: dry ? '#b45353' : cap }, b);
-  el('path', { d: 'M' + (-w * .7) + ' -10 Q0 -2 ' + (w * .7) + ' -10', stroke: 'rgba(0,0,0,.12)', 'stroke-width': 3, fill: 'none' }, b);
-  [[-.5, -.5, .14], [.1, -.8, .17], [.55, -.35, .12], [-.12, -.3, .09]].forEach(function (k) { el('circle', { cx: k[0] * w, cy: -14 + k[1] * h, r: k[2] * w, fill: '#fff', opacity: .92 }, b); });
+// a fungus spirit: a cap with gills, a ring on its stem, a swollen foot and threads going into the soil
+function capShape(p, w, h, y, fill, rim) {
+  el('ellipse', { cx: 0, cy: y + 2, rx: w * .92, ry: 6, fill: '#cdb994' }, p);
+  for (var i = -7; i <= 7; i++) el('path', { d: 'M' + (i * w * .035) + ' ' + (y + 6) + ' L' + (i * w * .125) + ' ' + (y + 1), stroke: '#9c845f', 'stroke-width': .8 }, p);
+  el('path', { d: 'M' + -w + ' ' + y + ' C' + -w + ' ' + (y - h * 1.15) + ' ' + w + ' ' + (y - h * 1.15) + ' ' + w + ' ' + y + ' C' + w * .6 + ' ' + (y + 5) + ' ' + -w * .6 + ' ' + (y + 5) + ' ' + -w + ' ' + y + 'Z', fill: fill, stroke: rim, 'stroke-width': 1.2 }, p);
+}
+function fungus(b, mood, stage, dry) {
+  var w = { baby: 32, child: 44, adult: 56 }[stage] || 56, h = { baby: 26, child: 36, adult: 46 }[stage] || 46;
+  var stalk = dry ? 'url(#stalkDry)' : 'url(#stalk)', ink = '#6e5d45';
+  [[-20, 44, -34, 48, -52, 50], [20, 44, 34, 48, 54, 50], [-8, 46, -14, 52, -22, 54], [10, 46, 18, 52, 30, 54]].forEach(function (m) {
+    el('path', { d: 'M' + m[0] + ' ' + m[1] + ' C' + m[2] + ' ' + m[3] + ' ' + m[2] + ' ' + (m[3] - 1) + ' ' + m[4] + ' ' + m[5], stroke: '#e7e5e4', 'stroke-width': .9, fill: 'none', opacity: .55 }, b);
+  });
+  el('path', { d: 'M-24 40 C-32 30 -28 16 -18 12 L18 12 C28 16 32 30 24 40 C14 47 -14 47 -24 40Z', fill: stalk, stroke: ink, 'stroke-width': 1 }, b);
+  el('path', { d: 'M-24 38 C-26 30 -22 24 -18 22 M24 38 C26 30 22 24 18 22', stroke: ink, 'stroke-width': 1, fill: 'none', opacity: .6 }, b);
+  if (stage !== 'baby') [-1, 1].forEach(function (s) {
+    var a = el('g', { transform: 'scale(' + s + ' 1)', stroke: dry ? '#a39478' : '#d6c8a8', fill: 'none', 'stroke-linecap': 'round' }, b);
+    el('path', { d: 'M-15 -2 C-28 2 -32 14 -34 26', 'stroke-width': 3.6 }, a);
+    el('path', { d: 'M-34 26 C-38 30 -40 34 -42 36 M-34 26 L-34 36 M-34 26 C-30 30 -28 34 -27 36', 'stroke-width': 1.3 }, a);
+  });
+  el('path', { d: 'M-17 14 C-19 -6 -17 -18 -15 -26 L15 -26 C17 -18 19 -6 17 14Z', fill: stalk, stroke: ink, 'stroke-width': 1 }, b);
+  ['M-10 -20 C-12 -6 -10 4 -12 12', 'M10 -22 C12 -8 9 4 11 12', 'M1 -6 C0 2 2 8 1 12'].forEach(function (p) { el('path', { d: p, stroke: ink, 'stroke-width': .8, fill: 'none', opacity: .45 }, b); });
+  el('path', { d: 'M-18 4 C-24 10 -22 14 -16 16 C-6 19 6 19 16 16 C22 14 24 10 18 4 C8 7 -8 7 -18 4Z', fill: dry ? '#cfc2a6' : '#f1e9d6', stroke: '#b3a07c', 'stroke-width': 1 }, b);
+  var tilt = dry ? 7 : 0, c = el('g', { transform: 'rotate(' + tilt + ' 0 -26)' }, b);
+  capShape(c, w, h, -26, dry ? 'url(#capDry)' : 'url(#cap)', '#3b1d10');
+  var R = rnd(w);
+  for (var i = 0; i < 9; i++) {
+    var x = (R() - .5) * w * 1.3, y = -30 - R() * h * .75;
+    el('ellipse', { cx: x.toFixed(1), cy: y.toFixed(1), rx: (1 + R() * 2.2).toFixed(1), ry: (.8 + R() * 1.2).toFixed(1), fill: '#e9dcc0', opacity: dry ? .35 : .55 }, c);
+  }
+  el('path', { d: 'M' + (-w * .55) + ' ' + (-26 - h * .55) + ' C' + (-w * .3) + ' ' + (-26 - h * .82) + ' ' + (w * .1) + ' ' + (-26 - h * .86) + ' ' + (w * .3) + ' ' + (-26 - h * .8), stroke: '#fff', 'stroke-width': 2.5, opacity: .18, fill: 'none', 'stroke-linecap': 'round' }, c);
+}
+// the little ones around it: real mushrooms, no faces
+function smallShroom(p, x, s, fill, glow) {
+  var m = el('g', { transform: 'translate(' + x + ' 50) scale(' + s + ')' }, p);
+  el('path', { d: 'M-4 0 C-5 -10 -4 -18 -3 -24 L3 -24 C4 -18 5 -10 4 0Z', fill: 'url(#stalk)' }, m);
+  el('path', { d: 'M-16 -22 C-16 -38 16 -38 16 -22 C8 -19 -8 -19 -16 -22Z', fill: fill, stroke: '#2a160c', 'stroke-width': .8 }, m);
+  if (glow) el('ellipse', { cx: 0, cy: -21, rx: 12, ry: 2.4, fill: '#bef264', opacity: .55, filter: 'url(#glow)' }, m);
 }
 function mushroom(g, v, mood, ground) {
   var b = grown(g, v.stage);
-  shroom(b, mood, v.stage, CAPS[0], mood === 'thirsty' || mood === 'gone');
-  face(b, 0, 10, 1, mood);
-  if (v.seedReady) [[-40, -70], [-10, -84], [22, -78], [44, -62]].forEach(function (p, i) {
-    el('circle', { cx: p[0], cy: p[1], r: 3, fill: '#e9d5ff', 'class': 'spore', style: 'animation-delay:' + (i * .7) + 's' }, b);
+  fungus(b, mood, v.stage, mood === 'thirsty' || mood === 'gone');
+  spiritFace(b, -14, 8, mood, '#bef264', '#4a3f30', '#8a7759', 10, .82);
+  if (v.seedReady) [[-40, -70], [-10, -84], [22, -78], [44, -62], [-26, -92]].forEach(function (p, i) {
+    el('circle', { cx: p[0], cy: p[1], r: 2, fill: '#d9f99d', filter: 'url(#glow)', 'class': 'spore', style: 'animation-delay:' + (i * .6) + 's' }, b);
   });
   if (!ground) return;
-  var n = v.stage === 'baby' ? 0 : Math.min(5, v.days);
-  [[-74, .3], [70, .26], [-56, .22], [86, .22], [-88, .24]].slice(0, n).forEach(function (p, i) {
-    var s = el('g', { transform: 'translate(' + p[0] + ' ' + (48 - 48 * p[1]) + ') scale(' + p[1] + ')' }, ground);
-    shroom(s, 'happy', 'baby', CAPS[(i + 1) % CAPS.length], false);
-    face(s, 0, 10, 1, mood === 'asleep' ? 'asleep' : 'happy');
+  var n = v.stage === 'baby' ? 0 : Math.min(5, v.days), night = mood === 'asleep';
+  [[-74, .5, '#7a3e22'], [70, .42, '#9a5b2e'], [-60, .34, '#5c2f1a'], [86, .36, '#b9895a'], [-88, .4, '#6b3a20']].slice(0, n).forEach(function (p) {
+    smallShroom(ground, p[0], p[1], p[2], night);
   });
 }
 var DRAW = { tree: tree, sprout: sprout, mushroom: mushroom };

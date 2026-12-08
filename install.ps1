@@ -6,7 +6,7 @@ $dest = Join-Path $env:LOCALAPPDATA 'PhoneBoxPet'
 try { $null = Invoke-RestMethod http://127.0.0.1:8765/api/push -TimeoutSec 5 } catch { throw 'PhoneBox is not running on 127.0.0.1:8765. Start it and try again.' }
 New-Item -ItemType Directory -Force $dest | Out-Null
 $mine = [regex]::Escape($dest)
-Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match "$mine\\(watch|web)\.ps1" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match "$mine\\(watch|web|window)\.ps1" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Copy-Item (Join-Path $here 'src\*') $dest -Force
 Set-Content (Join-Path $dest 'language.txt') $Language -Encoding ASCII
 . (Join-Path $dest 'common.ps1')   # also moves a pet of an older version to its kind's file
@@ -44,4 +44,5 @@ $k = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environme
 $k.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'; $k.Arguments = '"{0}" window' -f (Join-Path $dest 'hidden.vbs'); $k.WorkingDirectory = $dest
 $k.IconLocation = Join-Path $dest 'pet.ico'; $k.Save()
 Send-All
+if (Test-Path $WebFile) { Start-Process wscript.exe -ArgumentList ('"{0}" web' -f (Join-Path $dest 'hidden.vbs')) }   # the phone page, if it was on
 'Installed. The Pet page is the last page of the panel, with a spot for a tree, a sprout and a mushroom.'
