@@ -103,7 +103,7 @@ function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
 function button(parent, icon, text, n, main) {
   var k = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
   b.textContent = icon; s.textContent = text; k.appendChild(b); k.appendChild(s); if (main) k.className = 'main';
-  k.onclick = function () { phonebox.run(DO, BASE + n); if (n <= 4) hop(); };
+  k.onclick = function () { send(BASE + n); if (n <= 4) hop(); };
   parent.appendChild(k); return k;
 }
 var bars = {}, barLabel = {};
@@ -361,11 +361,18 @@ function drawSky() {
   report(s);
 }
 // tells the add-on what the sky is like, when it changes and every half hour: night, cloudy, partly cloudy, sunny or rain
+// PhoneBox keeps only the last number given to a shortcut within 300 ms, so this widget's numbers go out one at a time
+var queue = [], sending = 0;
+function send(v) {
+  queue.push(v); if (sending) return;
+  (function next() { if (!queue.length) { sending = 0; return; } sending = 1; phonebox.run(DO, queue.shift()); setTimeout(next, 400); })();
+}
+// the sky is told by one of the three widgets only, so the three do not use the shortcut at the same time
 function report(s) {
-  if (s.kind === 'none') return;
+  if (s.kind === 'none' || SPECIES !== 'tree') return;
   var v = s.night ? 30 : s.kind === 'clear' ? 33 : s.kind === 'partly' ? 32 : s.kind === 'rain' || s.kind === 'drizzle' || s.kind === 'storm' ? 34 : 31;
   if (v === sent.v && Date.now() - sent.at < 1800000) return;
-  sent = { v: v, at: Date.now() }; phonebox.run(DO, v);
+  sent = { v: v, at: Date.now() }; send(v);
 }
 // ------------------------------------------------------------------ the side
 function show() {
@@ -375,7 +382,7 @@ function show() {
   document.body.className = (g ? 'garden ' : '') + (empty ? 'empty' : v.mood) + ' ' + SPECIES;
   $('name').textContent = g ? L.gardenTitle + ' · ' + L[SPECIES] : empty ? L[SPECIES] : v.name || '';
   $('info').textContent = g || empty || gone ? '' : [v.stageLabel, L.gen.replace('{0}', v.gen), v.age, seed ? '' : v.moodLabel].filter(Boolean).join(' · ');
-  var key = [g, empty, v.species, v.stage, v.mood, v.days, v.leaves, v.seedReady, gone, busy, list.length].join('|');
+  var key = [g, empty, v.species, v.stage, v.mood, v.days, v.leaves, v.seedReady, gone, busy, v.gardenCount, v.name].join('|');
   if (key !== drawn) {
     drawn = key;
     $('layer').style.display = $('fx').style.display = $('ground').style.display = $('shadow').style.display = g ? 'none' : '';

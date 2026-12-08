@@ -20,10 +20,17 @@ function Start-Web {
   Start-Process wscript.exe -ArgumentList ('"{0}" web' -f (Join-Path $Base 'hidden.vbs'))
 }
 $lastWeb = Get-Date 0
+function Write-Log([string]$what) {
+  $f = Join-Path $Base 'watch.log'
+  if ((Test-Path $f) -and (Get-Item $f).Length -gt 100KB) { Remove-Item $f }
+  Add-Content $f ("{0} {1}" -f (Get-Date -Format s), $what) -Encoding UTF8
+}
 while ($true) {
   try {
     $script:news = New-Object Collections.ArrayList
     foreach ($sp in (Get-Kinds)) {
+      # one pet whose file is broken does not stop the others; what went wrong is kept in watch.log
+      try {
       $null = Use-Pet $sp {
         param($p)
         if ($p.gone) { if ($p.warned -notcontains 'gone') { $p.warned = @($p.warned) + 'gone'; [void]$script:news.Add(@(($T.goneAlert -f $p.name), 'error')) }; return }
@@ -38,10 +45,11 @@ while ($true) {
           }
         }
       }
+      } catch { Write-Log "$sp`: $_" }
     }
     Send-All
     foreach ($n in $script:news) { Tell $n[0] $n[1] }
     if ($lastWeb -lt (Get-Date).AddMinutes(-5)) { Start-Web; $lastWeb = Get-Date }
-  } catch {}
+  } catch { Write-Log "$_" }
   Start-Sleep 60
 }

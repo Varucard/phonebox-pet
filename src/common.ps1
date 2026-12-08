@@ -89,7 +89,11 @@ function Read-Json([string]$file) { if (Test-Path $file) { Get-Content $file -Ra
 function Write-Json([string]$file, $value) {
   $tmp = "$file.tmp"
   ConvertTo-Json -InputObject $value -Depth 5 | Set-Content $tmp -Encoding UTF8
-  Move-Item $tmp $file -Force
+  # one step, so a reader never finds the file missing; a reader that has it open makes it wait a moment
+  for ($i = 0; ; $i++) {
+    try { if (Test-Path $file) { [IO.File]::Replace($tmp, $file, [NullString]::Value) } else { [IO.File]::Move($tmp, $file) }; return }
+    catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 50 }
+  }
 }
 function State-File([string]$sp) { Join-Path $Base "pet-$sp.json" }
 function Get-Garden([string]$sp) { @(Read-Json $GardenFile | ForEach-Object { $_ } | Where-Object { $_ -and (-not $sp -or $_.species -eq $sp) }) }
@@ -105,10 +109,10 @@ function Get-RandomName {
   if (-not $free.Count) { $free = $Names }
   $free | Get-Random
 }
-function New-Pet([string]$name, [string]$species = 'sprout', [int]$gen = 1) {
+function New-Pet([string]$name, [string]$kind = 'sprout', [int]$gen = 1) {
   if (-not $name) { $name = Get-RandomName }
   $now = Now-Ms
-  @{ name = $name; species = $species; gen = $gen; born = $now; last = $now; growth = 0.0
+  @{ name = $name; species = $kind; gen = $gen; born = $now; last = $now; growth = 0.0
      water = 80.0; sun = 70.0; fun = 80.0; energy = 90.0; leaves = 0; leafClock = 0.0; napping = $false
      emptySince = 0; gone = 0; seedReady = $false; hatched = $false; warned = @(); say = ''; sayId = '' }
 }
@@ -125,7 +129,7 @@ function Move-OldPet {
   }
   if ($p.sky) { Write-Json $SkyFile @{ sky = $p.sky; at = [long]$p.skyAt } }
   foreach ($k in 'food', 'poops', 'poopClock', 'sky', 'skyAt') { $p.Remove($k) }
-  if (-not (Test-Path (State-File $p.species))) { Write-Pet $p }
+  if (-not (Test-Path (State-File $p.species))) { Write-Pet $p } else { Add-ToGarden $p 'moved' }
   Remove-Item $old
 }
 function Read-Pet([string]$sp) {
@@ -143,7 +147,8 @@ function Get-Kinds { @($Kinds | Where-Object { Test-Path (State-File $_) }) }
 # One lock at a time around a read, a change and a write, so the watcher and a button never undo each other.
 function Lock-Pet([scriptblock]$body) {
   $m = New-Object Threading.Mutex($false, 'PhoneBoxPetState')
-  [void]$m.WaitOne(10000)
+  try { $got = $m.WaitOne(10000) } catch [Threading.AbandonedMutexException] { $got = $true }
+  if (-not $got) { $m.Dispose(); throw 'PhoneBox Pet is busy; try again in a moment' }
   try { & $body } finally { $m.ReleaseMutex(); $m.Dispose() }
 }
 function Use-Pet([string]$sp, [scriptblock]$change) {
@@ -222,26 +227,27 @@ function Add-ToGarden($p, [string]$reason) {
 }
 function Get-SpeciesWord([string]$sp) { $T[$sp].ToLowerInvariant() }
 # Plants a new pet of a kind. Without -Force only when there is none of that kind or it dried up; the one there goes to the garden.
-function New-Planting([string]$species, [string]$name, [switch]$Force) {
-  $name = $name.Trim()
-  if ($name -and ($name.Length -gt 16 -or $name -match '[<>&"\p{C}]')) { throw $T.badName }
+function Test-Name([string]$name) { if ($name -and ($name.Length -gt 16 -or $name -match '[<>&"\p{C}]')) { throw $T.badName } }
+function New-Planting([string]$kind, [string]$name, [switch]$Force) {
+  $name = $name.Trim(); Test-Name $name
   $said = Lock-Pet {
-    $p = Read-Pet $species
+    $p = Read-Pet $kind
     if ($p) { Step-Pet $p }
-    if ($p -and -not $p.gone -and -not $Force) { return ($T.stillHere -f $p.name, (Get-SpeciesWord $species)) }
+    if ($p -and -not $p.gone -and -not $Force) { return ($T.stillHere -f $p.name, (Get-SpeciesWord $kind)) }
     if ($p) { Add-ToGarden $p $(if ($p.gone) { 'gone' } else { 'moved' }) }
-    $n = New-Pet $name $species 1
+    $n = New-Pet $name $kind 1
     Say $n ($T.planted -f $n.name); Write-Pet $n
     $T.planted -f $n.name
   }
-  Send-Pet $species; return $said
+  Send-Pet $kind; return $said
 }
 # water, play, clean, sleep or seed, for the pet of one kind. Returns what it says.
 function Invoke-Pet([string]$sp, [string]$do) {
-  if (-not (Test-Path (State-File $sp))) { throw ($T.noneHere -f (Get-SpeciesWord $sp)) }
+  if ($Kinds -notcontains $sp) { throw "unknown kind: $sp" }
   if ($do -eq 'seed') {
     $said = Lock-Pet {
       $p = Read-Pet $sp
+      if (-not $p) { throw ($T.noneHere -f (Get-SpeciesWord $sp)) }
       Step-Pet $p
       if (-not $p.seedReady -or $p.gone) { Write-Pet $p; return $T.noSeed }
       Add-ToGarden $p 'seed'
@@ -251,6 +257,7 @@ function Invoke-Pet([string]$sp, [string]$do) {
     }
     Send-Pet $sp; return $said
   }
+  if (-not (Lock-Pet { Test-Path (State-File $sp) })) { throw ($T.noneHere -f (Get-SpeciesWord $sp)) }
   $said = Use-Pet $sp {
     param($p)
     $night = Is-Night (Now-Ms)

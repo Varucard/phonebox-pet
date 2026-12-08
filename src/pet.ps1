@@ -26,8 +26,9 @@ function Each([string]$rest, [string]$do) {
   }
 }
 try {
-  if (-not $line -or $line -match '^(status|estado)(?:\s+(\S+))?$') {
-    $first = $true; $rest = if ($line) { $matches[2] } else { '' }
+  # "pet", "pet status [kind]" or just "pet tree"
+  if (-not $line -or $line -match '^(status|estado)(?:\s+(\S+))?$' -or (Find-Species $line)) {
+    $first = $true; $rest = if (-not $line) { '' } elseif (Find-Species $line) { $line } else { $matches[2] }
     foreach ($sp in (Targets $rest)) {
       if (-not $first) { '' }; $first = $false
       $p = Read-Pet $sp

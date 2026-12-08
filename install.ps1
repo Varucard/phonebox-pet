@@ -12,8 +12,11 @@ $apk = Join-Path $here 'android\PhoneBoxPet.apk'; if (Test-Path $apk) { Copy-Ite
 Set-Content (Join-Path $dest 'language.txt') $Language -Encoding ASCII
 . (Join-Path $dest 'common.ps1')   # also moves a pet of an older version to its kind's file
 # pets that already live here stay; a first install plants one
-if (-not @(Get-Kinds).Count) { $p = New-Pet $Name $Kind; Say $p ($T.planted -f $p.name); Write-Pet $p }
-Copy-Item (Join-Path $env:APPDATA 'PhoneBox\config.json') (Join-Path $dest 'config-before-install.json') -Force
+Test-Name $Name.Trim()
+if (-not @(Get-Kinds).Count) { $p = New-Pet $Name.Trim() $Kind; Say $p ($T.planted -f $p.name); Write-Pet $p }
+# the settings as they were before the first install (a reinstall keeps that copy)
+$before = Join-Path $dest 'config-before-install.json'; $cfg = Join-Path $env:APPDATA 'PhoneBox\config.json'
+if ((Test-Path $cfg) -and -not (Test-Path $before)) { Copy-Item $cfg $before }
 $s = Get-Settings
 $changed = $false
 $range = @{ min = 1; max = 34; step = 1 }

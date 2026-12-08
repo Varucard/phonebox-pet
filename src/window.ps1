@@ -76,7 +76,11 @@ function Refresh-Pet {
     }
   }
   $w = Read-Json (Join-Path $Base 'web.json')
-  if ($w) { $phoneText.Text = $T.phoneOn -f (Get-WebAddress $w), $w.pin; $phoneBtn.Text = $T.phoneOff }
+  if ($w) {
+    # looking up the address is slow: once per window, not on every refresh
+    if (-not $script:address) { $script:address = Get-WebAddress $w }
+    $phoneText.Text = $T.phoneOn -f $script:address, $w.pin; $phoneBtn.Text = $T.phoneOff
+  }
   else { $phoneText.Text = $T.phoneHint; $phoneBtn.Text = $T.phoneTurnOn }
 }
 function Act([scriptblock]$what) { try { $msg.Text = (@(& $what) -join '  ') } catch { $msg.Text = $_.Exception.Message }; Refresh-Pet }
@@ -99,6 +103,7 @@ $plant.Add_Click({
 $rename.Add_Click({ Act { Rename-Pet $script:sp $newName.Text }; $newName.Clear() })
 $phoneBtn.Add_Click({
   $f = Join-Path $Base 'web.json'
+  $script:address = $null
   if (Test-Path $f) { Stop-Web; $msg.Text = '' }
   else { Start-PhonePage; $msg.Text = $T.phoneFirewall }
   Refresh-Pet

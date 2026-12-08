@@ -1,6 +1,7 @@
 package app.phonebox.pet;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
@@ -10,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -20,9 +22,12 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.Locale;
+
 /** The pets' page on the computer, full screen: PhoneBox Pet's phone page, without the browser around it. */
 public class MainActivity extends Activity {
     private static final int BG = Color.parseColor("#0f172a");
+    private static final boolean ES = "es".equals(Locale.getDefault().getLanguage());
     private SharedPreferences prefs;
     private WebView web;
 
@@ -50,11 +55,28 @@ public class MainActivity extends Activity {
             }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) askAddress("No se pudo abrir " + url + ".\n¿La compu está prendida, en el mismo wifi y con la página del celular encendida?");
+                if (r.isForMainFrame()) failed(url);
+            }
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView v, int code, String what, String failing) {
+                if (android.os.Build.VERSION.SDK_INT < 23) failed(url);   // Android 5 and 6.0 call only this one
+            }
+        });
+        // a download (the app itself, from the PIN page) goes to the browser, which knows how to save and open it
+        web.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String link, String agent, String disposition, String type, long length) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link))); } catch (Exception ignored) { }
             }
         });
         setContentView(web);
         web.loadUrl(url);
+    }
+
+    private void failed(String url) {
+        askAddress(ES ? "No se pudo abrir " + url + ".\n¿La compu está prendida, en el mismo wifi y con la página del celular encendida?"
+                : "Could not open " + url + ".\nIs the computer on, on the same Wi-Fi, with the phone page turned on?");
     }
 
     private static boolean sameHost(Uri a, Uri b) {
@@ -69,9 +91,10 @@ public class MainActivity extends Activity {
         box.setBackgroundColor(BG);
         int pad = dp(28);
         box.setPadding(pad, pad, pad, pad);
-        TextView title = text("Mascotas", 26);
-        TextView hint = text(problem != null ? problem
-                : "Escribí la dirección que muestra la ventana de PhoneBox Pet en la compu, en \"En el celular, sin PhoneBox\".", 15);
+        TextView title = text(getString(R.string.app_name), 26);
+        TextView hint = text(problem != null ? problem : ES
+                ? "Escribí la dirección que muestra la ventana de PhoneBox Pet en la compu, en \"En el celular, sin PhoneBox\"."
+                : "Type the address the PhoneBox Pet window on the computer shows, under \"On the phone, without PhoneBox\".", 15);
         EditText field = new EditText(this);
         field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         field.setTextColor(Color.WHITE);
@@ -80,7 +103,7 @@ public class MainActivity extends Activity {
         field.setText(prefs.getString("url", ""));
         field.setSingleLine(true);
         Button retry = new Button(this);
-        retry.setText(problem != null ? "Reintentar" : "Abrir");
+        retry.setText(problem != null ? (ES ? "Reintentar" : "Try again") : (ES ? "Abrir" : "Open"));
         retry.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
             String u = field.getText().toString().trim();
             if (u.isEmpty()) return;
