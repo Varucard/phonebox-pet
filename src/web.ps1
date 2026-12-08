@@ -14,7 +14,7 @@ $listener.Start()
 function Send($stream, [int]$code, [string]$type, $body, [string[]]$extra = @()) {
   if ($body -is [string]) { $body = $utf8.GetBytes($body) }
   $reason = @{ 200 = 'OK'; 303 = 'See Other'; 400 = 'Bad Request'; 403 = 'Forbidden'; 404 = 'Not Found'; 429 = 'Too Many Requests' }[$code]
-  $head = "HTTP/1.1 $code $reason`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nCache-Control: no-store`r`nX-Content-Type-Options: nosniff`r`nX-Frame-Options: SAMEORIGIN`r`nReferrer-Policy: no-referrer`r`nConnection: close`r`n"
+  $head = "HTTP/1.1 $code $reason`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nCache-Control: no-store`r`nX-Content-Type-Options: nosniff`r`nX-Frame-Options: SAMEORIGIN`r`nReferrer-Policy: same-origin`r`nConnection: close`r`n"
   foreach ($h in $extra) { $head += "$h`r`n" }
   $h = $utf8.GetBytes("$head`r`n")
   $stream.Write($h, 0, $h.Length); $stream.Write($body, 0, $body.Length)
