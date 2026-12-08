@@ -5,43 +5,69 @@ $PageId = 'pet-addon'
 $PushKey = 'pet-addon'
 $DoId = 'pet-addon-do'
 $StateFile = Join-Path $Base 'pet.json'
+$GardenFile = Join-Path $Base 'garden.json'
 $Lang = 'en'
 $langFile = Join-Path $Base 'language.txt'
 if (Test-Path $langFile) { $Lang = (Get-Content $langFile -Raw).Trim() }
 
-# How the pet lives. Times are minutes, amounts are points out of 100, per awake hour.
-$HatchMin = 10            # an egg hatches after this long
-$ChildDays = 1            # a baby becomes a child after a day
-$AdultDays = 4            # and an adult after four
-$FoodPerHour = 5          # full to empty in 20 awake hours
-$FunPerHour = 5
-$PoopEveryMin = 300       # a poop every 5 awake hours, at most 3
-$AsleepRate = 0.3         # asleep, it gets hungry and bored at this rate, and does not poop
+# How a pet lives. Times are minutes, amounts are points out of 100 per awake hour.
+$HatchMin = 10            # a seed sprouts after this long
+$ChildDays = 1; $AdultDays = 4
+$MatureDays = 21          # days of growth until it gives a seed
+$LeafEveryMin = 300       # a dry leaf every 5 awake hours, at most 3
+$AsleepRate = 0.3         # asleep it gets thirsty and bored at this rate, and drops no leaves
 $NightFrom = 23; $NightTo = 7
-$LeaveAfterHours = 48     # with nothing to eat for this long it leaves
-$Meal = 35; $Game = 30
+$LeaveAfterHours = 48     # with no water for this long it dries up
+$SkyValidMin = 180        # a weather report from the panel counts for this long
+$Species = @{
+  tree     = @{ water = 4; fun = 4; grow = 1.0; rain = 6;  sky = @{ sunny = 100; partly = 75; cloudy = 45; rain = 35; day = 70 } }
+  sprout   = @{ water = 5; fun = 6; grow = 1.3; rain = 6;  sky = @{ sunny = 100; partly = 80; cloudy = 50; rain = 40; day = 70 } }
+  mushroom = @{ water = 6; fun = 4; grow = 1.0; rain = 12; sky = @{ sunny = 45;  partly = 70; cloudy = 95; rain = 100; day = 65 } }
+}
+$Names = @('Pipo', 'Lolo', 'Tito', 'Fito', 'Moli', 'Kiwi', 'Nina', 'Lula', 'Coco', 'Mora', 'Toto', 'Rulo', 'Chispa', 'Pino', 'Menta',
+  'Lima', 'Trébol', 'Bambú', 'Oli', 'Nube', 'Rami', 'Bruno', 'Pancho', 'Lupe', 'Maní', 'Poroto', 'Fideo', 'Tomi', 'Yuyo', 'Ceibo')
 
 $Text = @{
-  en = @{ title = 'Pet'; defaultName = 'Pip'; food = 'Food'; fun = 'Fun'; clean = 'Clean'
-    feed = 'Feed'; play = 'Play'; wash = 'Clean'; again = 'New egg'
-    egg = 'Egg'; baby = 'Baby'; child = 'Child'; adult = 'Adult'; days = '{0} d'; hours = '{0} h'
-    happy = 'Happy'; ok = 'Fine'; sad = 'Sad'; hungry = 'Hungry'; asleep = 'Asleep'; goneMood = 'Gone'
-    fed = 'Yum!'; full = 'I am full'; played = 'That was fun!'; tooHungry = 'Too hungry to play'; sleeping = 'Zzz... let me sleep'
-    washed = 'All clean'; alreadyClean = 'Nothing to clean'; inEgg = 'Still in its egg'; hatched = '{0} hatched!'; newEgg = 'A new egg'
-    stillHere = '{0} is still here. To start over: pet new yes'; renamed = 'Now called {0}'; badName = 'A name of 1 to 16 letters'
-    hungryAlert = '{0} is hungry'; boredAlert = '{0} is bored'; poopAlert = '{0} needs cleaning'
-    goneAlert = '{0} left: nobody fed it for two days'; goneText = '{0} left. Nobody fed it for two days.'
-    notInstalled = 'There is no pet yet. Install the add-on.'; unclear = 'Write: status, feed, play, clean, name <name>, new' }
-  es = @{ title = 'Mascota'; defaultName = 'Pipo'; food = 'Comida'; fun = 'Ánimo'; clean = 'Limpieza'
-    feed = 'Comer'; play = 'Jugar'; wash = 'Limpiar'; again = 'Nuevo huevo'
-    egg = 'Huevo'; baby = 'Bebé'; child = 'Chico'; adult = 'Adulto'; days = '{0} d'; hours = '{0} h'
-    happy = 'Contento'; ok = 'Bien'; sad = 'Triste'; hungry = 'Con hambre'; asleep = 'Durmiendo'; goneMood = 'Se fue'
-    fed = '¡Ñam!'; full = 'Estoy lleno'; played = '¡Qué divertido!'; tooHungry = 'Tengo hambre para jugar'; sleeping = 'Zzz... dejame dormir'
-    washed = 'Todo limpio'; alreadyClean = 'No hay nada que limpiar'; inEgg = 'Todavía está en el huevo'; hatched = '¡Nació {0}!'; newEgg = 'Un huevo nuevo'
-    stillHere = '{0} sigue acá. Para empezar de cero: mascota nueva si'; renamed = 'Ahora se llama {0}'; badName = 'Un nombre de 1 a 16 letras'
-    hungryAlert = '{0} tiene hambre'; boredAlert = '{0} se aburre'; poopAlert = 'Hay que limpiar a {0}'
-    goneAlert = '{0} se fue: nadie le dio de comer en dos días'; goneText = '{0} se fue. Nadie le dio de comer en dos días.'
-    notInstalled = 'Todavía no hay mascota. Instalá el complemento.'; unclear = 'Escribí: estado, comer, jugar, limpiar, nombre <nombre>, nueva' }
+  en = @{ title = 'Pet'; water = 'Water'; sun = 'Sun'; shade = 'Shade'; fun = 'Fun'; energy = 'Energy'
+    doWater = 'Water'; play = 'Play'; wash = 'Clean'; sleep = 'Nap'; wake = 'Wake up'; plantSeed = 'Plant the seed'; plantNew = 'Plant'
+    tree = 'Tree'; sprout = 'Sprout'; mushroom = 'Mushroom'; gen = 'Gen. {0}'; days = '{0} d'; hours = '{0} h'
+    seed = 'Seed'; spore = 'Spore'
+    treeBaby = 'Sapling'; treeChild = 'Young tree'; treeAdult = 'Tree'
+    sproutBaby = 'Baby'; sproutChild = 'Child'; sproutAdult = 'Adult'
+    mushroomBaby = 'Button'; mushroomChild = 'Mushroom'; mushroomAdult = 'Big mushroom'
+    happy = 'Happy'; ok = 'Fine'; sad = 'Sad'; thirsty = 'Thirsty'; asleep = 'Asleep'; goneMood = 'Dried up'; seedMood = 'Sprouting'
+    watered = 'Ahh, water!'; full = 'I have enough water'; played = 'That was fun!'; tired = 'Too tired to play'; tooThirsty = 'Too thirsty to play'
+    sleeping = 'Zzz... let me sleep'; napping = 'Zzz... nap time'; woke = 'Good morning!'; night = 'It is night: I sleep until 7'; notSleepy = 'I am not sleepy'
+    washed = 'All clean'; alreadyClean = 'Nothing to clean'; inSeed = 'Still a seed'; sprouted = '{0} sprouted!'
+    noSeed = 'No seed yet: it comes after three weeks of growing'; seedReady = '{0} gave a seed!'; planted = '{0} was planted'
+    stillHere = '{0} is still here. To plant another one anyway: pet new {1} yes'; renamed = 'Now called {0}'; badName = 'A name of 1 to 16 letters'
+    thirstyAlert = '{0} is thirsty'; boredAlert = '{0} is bored'; leafAlert = '{0} needs cleaning'
+    goneAlert = '{0} dried up: nobody watered it for two days'; goneText = '{0} dried up. Nobody watered it for two days.'
+    gardenTitle = 'Garden'; gardenEmpty = 'The garden is empty'; gardenRow = '{0} · {1}, gen. {2} · {3} days · {4}'
+    endSeed = 'gave a seed'; endGone = 'dried up'; endMoved = 'moved to the garden'
+    pick = 'Plant a new one'; random = 'Random'; rename = 'Rename'; confirmNew = '{0} goes to the garden and a new {1} is planted. Go ahead?'
+    notInstalled = 'There is no pet yet. Install the add-on.'; badSpecies = 'Tree, sprout or mushroom'
+    unclear = 'Write: status, water, play, clean, nap, wake, plant, new <tree|sprout|mushroom> [name], name <name>, garden' }
+  es = @{ title = 'Mascota'; water = 'Agua'; sun = 'Sol'; shade = 'Sombra'; fun = 'Ánimo'; energy = 'Energía'
+    doWater = 'Regar'; play = 'Jugar'; wash = 'Limpiar'; sleep = 'Siesta'; wake = 'Despertar'; plantSeed = 'Plantar la semilla'; plantNew = 'Plantar'
+    tree = 'Árbol'; sprout = 'Brote'; mushroom = 'Hongo'; gen = 'Gen. {0}'; days = '{0} d'; hours = '{0} h'
+    seed = 'Semilla'; spore = 'Espora'
+    treeBaby = 'Retoño'; treeChild = 'Arbolito'; treeAdult = 'Árbol'
+    sproutBaby = 'Bebé'; sproutChild = 'Chico'; sproutAdult = 'Adulto'
+    mushroomBaby = 'Hongito'; mushroomChild = 'Hongo'; mushroomAdult = 'Hongo grande'
+    happy = 'Contento'; ok = 'Bien'; sad = 'Triste'; thirsty = 'Con sed'; asleep = 'Durmiendo'; goneMood = 'Se secó'; seedMood = 'Germinando'
+    watered = '¡Aah, agüita!'; full = 'Ya tengo agua'; played = '¡Qué divertido!'; tired = 'Estoy cansado para jugar'; tooThirsty = 'Tengo sed para jugar'
+    sleeping = 'Zzz... dejame dormir'; napping = 'Zzz... hora de la siesta'; woke = '¡Buen día!'; night = 'Es de noche: duermo hasta las 7'; notSleepy = 'No tengo sueño'
+    washed = 'Todo limpio'; alreadyClean = 'No hay nada que limpiar'; inSeed = 'Todavía es una semilla'; sprouted = '¡{0} germinó!'
+    noSeed = 'Todavía no dio semilla: llega después de tres semanas creciendo'; seedReady = '¡{0} dio una semilla!'; planted = 'Plantaste a {0}'
+    stillHere = '{0} sigue acá. Para plantar otra igual: mascota nueva {1} si'; renamed = 'Ahora se llama {0}'; badName = 'Un nombre de 1 a 16 letras'
+    thirstyAlert = '{0} tiene sed'; boredAlert = '{0} se aburre'; leafAlert = 'Hay que limpiar a {0}'
+    goneAlert = '{0} se secó: nadie lo regó en dos días'; goneText = '{0} se secó. Nadie lo regó en dos días.'
+    gardenTitle = 'Jardín'; gardenEmpty = 'El jardín está vacío'; gardenRow = '{0} · {1}, gen. {2} · {3} días · {4}'
+    endSeed = 'dio semilla'; endGone = 'se secó'; endMoved = 'se mudó al jardín'
+    pick = 'Plantar otra'; random = 'Al azar'; rename = 'Cambiar nombre'; confirmNew = '{0} pasa al jardín y se planta un {1} nuevo. ¿Seguimos?'
+    notInstalled = 'Todavía no hay mascota. Instalá el complemento.'; badSpecies = 'Árbol, brote u hongo'
+    unclear = 'Escribí: estado, regar, jugar, limpiar, siesta, despertar, plantar, nueva <arbol|brote|hongo> [nombre], nombre <nombre>, jardin' }
 }
 if (-not $Text.ContainsKey($Lang)) { $Lang = 'en' }
 $T = $Text[$Lang]
@@ -52,54 +78,95 @@ function Is-Night([long]$ms) {
   if ($NightFrom -gt $NightTo) { return ($h -ge $NightFrom -or $h -lt $NightTo) }
   return ($h -ge $NightFrom -and $h -lt $NightTo)
 }
-function New-Pet([string]$name) {
-  if (-not $name) { $name = $T.defaultName }
+function Read-Json([string]$file) { if (Test-Path $file) { Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json } }
+function Write-Json([string]$file, $value) {
+  $tmp = "$file.tmp"
+  ConvertTo-Json -InputObject $value -Depth 5 | Set-Content $tmp -Encoding UTF8
+  Move-Item $tmp $file -Force
+}
+function Get-Garden { @(Read-Json $GardenFile | ForEach-Object { $_ } | Where-Object { $_ }) }
+# A name from the list that is not taken by the pet or the garden's last ten, when there is one.
+function Get-RandomName {
+  $taken = @((Get-Garden | Select-Object -Last 10).name) + @((Read-Json $StateFile).name)
+  $free = @($Names | Where-Object { $taken -notcontains $_ })
+  if (-not $free.Count) { $free = $Names }
+  $free | Get-Random
+}
+function Find-Species([string]$s) {
+  switch -Regex ($s.Trim().ToLowerInvariant()) {
+    '^(tree|arbol|árbol)$' { 'tree' } '^(sprout|brote)$' { 'sprout' } '^(mushroom|hongo)$' { 'mushroom' } default { $null }
+  }
+}
+function New-Pet([string]$name, [string]$species = 'sprout', [int]$gen = 1) {
+  if (-not $name) { $name = Get-RandomName }
   $now = Now-Ms
-  @{ name = $name; born = $now; last = $now; food = 80.0; fun = 80.0; poops = 0; poopClock = 0.0; emptySince = 0; gone = 0
-     hatched = $false; warned = @(); say = ''; sayId = '' }
+  @{ name = $name; species = $species; gen = $gen; born = $now; last = $now; growth = 0.0
+     water = 80.0; sun = 70.0; fun = 80.0; energy = 90.0; leaves = 0; leafClock = 0.0; napping = $false
+     sky = ''; skyAt = 0; emptySince = 0; gone = 0; seedReady = $false; hatched = $false; warned = @(); say = ''; sayId = '' }
 }
 function Read-Pet {
-  if (-not (Test-Path $StateFile)) { return $null }
-  $o = Get-Content $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-  $p = New-Pet ''
+  $o = Read-Json $StateFile
+  if (-not $o) { return $null }
+  $p = New-Pet 'x'
   foreach ($q in $o.psobject.Properties) { $p[$q.Name] = $q.Value }
+  # a pet from the first version: food was water, poops were leaves, and it was a sprout
+  if (-not ($o.psobject.Properties.Name -contains 'species')) {
+    $p.species = 'sprout'; $p.water = [double]$o.food; $p.leaves = [int]$o.poops
+    $p.growth = ([long]$o.last - [long]$o.born) / 60000.0
+    foreach ($k in 'food', 'poops', 'poopClock') { $p.Remove($k) }
+  }
   $p.warned = @($p.warned | Where-Object { $_ })
   return $p
 }
-function Write-Pet($p) {
-  $tmp = "$StateFile.tmp"
-  $p | ConvertTo-Json -Depth 5 | Set-Content $tmp -Encoding UTF8
-  Move-Item $tmp $StateFile -Force
-}
-# Runs one lock at a time around a read, a change and a write, so the watcher and a button never undo each other.
-function Use-Pet([scriptblock]$change) {
+function Write-Pet($p) { Write-Json $StateFile $p }
+# One lock at a time around a read, a change and a write, so the watcher and a button never undo each other.
+function Lock-Pet([scriptblock]$body) {
   $m = New-Object Threading.Mutex($false, 'PhoneBoxPetState')
   [void]$m.WaitOne(10000)
-  try { $p = Read-Pet; if ($p) { Step-Pet $p; $r = & $change $p; Write-Pet $p; $r } }
-  finally { $m.ReleaseMutex(); $m.Dispose() }
+  try { & $body } finally { $m.ReleaseMutex(); $m.Dispose() }
 }
-function Get-AgeMin($p, [long]$at) { ($at - [long]$p.born) / 60000.0 }
+function Use-Pet([scriptblock]$change) {
+  Lock-Pet { $p = Read-Pet; if ($p) { Step-Pet $p; $r = & $change $p; Write-Pet $p; $r } }
+}
+function Get-GrowthDays($p) { [double]$p.growth / 1440.0 }
 function Get-Stage($p) {
-  $min = Get-AgeMin $p (Now-Ms)
-  if ($min -lt $HatchMin) { 'egg' } elseif ($min -lt $ChildDays * 1440) { 'baby' } elseif ($min -lt $AdultDays * 1440) { 'child' } else { 'adult' }
+  $g = [double]$p.growth
+  if ($g -lt $HatchMin) { 'seed' } elseif ($g -lt $ChildDays * 1440) { 'baby' } elseif ($g -lt $AdultDays * 1440) { 'child' } else { 'adult' }
 }
-function Get-Clean($p) { [math]::Max(0, 100 - 34 * [int]$p.poops) }
+function Get-Sky($p, [long]$at) {
+  if (Is-Night $at) { return 'night' }
+  if ($p.sky -and ($at - [long]$p.skyAt) -lt $SkyValidMin * 60000 -and $p.sky -ne 'night') { return $p.sky }
+  return 'day'
+}
 # Lets the time since the last step pass, ten minutes at a time, so a night or a computer that was off counts right.
 function Step-Pet($p) {
   if ($p.gone) { return }
+  $sp = $Species[$p.species]; if (-not $sp) { $sp = $Species.sprout }
   $now = Now-Ms; $at = [long]$p.last
   while ($at -lt $now) {
     $step = [math]::Min(600000, $now - $at); $at += $step
-    if ((Get-AgeMin $p $at) -lt $HatchMin) { continue }
     $h = $step / 3600000.0
-    $k = 1.0; if (Is-Night $at) { $k = $AsleepRate }
-    $p.food = [math]::Max(0.0, [double]$p.food - $FoodPerHour * $h * $k)
-    $p.fun = [math]::Max(0.0, [double]$p.fun - ($FunPerHour + [int]$p.poops) * $h * $k)
-    if ($k -eq 1.0) {
-      $p.poopClock = [double]$p.poopClock + $h * 60
-      if ($p.poopClock -ge $PoopEveryMin) { $p.poopClock = 0.0; if ([int]$p.poops -lt 3) { $p.poops = [int]$p.poops + 1 } }
+    if ([double]$p.growth -lt $HatchMin) { $p.growth = [double]$p.growth + $h * 60; continue }
+    $night = Is-Night $at
+    if ($night) { $p.napping = $false }
+    $asleep = $night -or $p.napping
+    $k = 1.0; if ($asleep) { $k = $AsleepRate }
+    $sky = Get-Sky $p $at
+    $p.water = [double]$p.water - $sp.water * $h * $k
+    if ($sky -eq 'rain') { $p.water = [double]$p.water + $sp.rain * $h }
+    $p.water = [math]::Max(0.0, [math]::Min(100.0, [double]$p.water))
+    $p.fun = [math]::Max(0.0, [double]$p.fun - ($sp.fun + [int]$p.leaves) * $h * $k)
+    if ($asleep) { $p.energy = [math]::Min(100.0, [double]$p.energy + 20 * $h); if ($p.napping -and $p.energy -ge 95) { $p.napping = $false } }
+    else { $p.energy = [math]::Max(0.0, [double]$p.energy - 5 * $h); if ($p.energy -lt 8) { $p.napping = $true } }
+    if ($sky -ne 'night') { $target = $sp.sky[$sky]; $d = [math]::Max(-10 * $h, [math]::Min(10 * $h, $target - [double]$p.sun)); $p.sun = [double]$p.sun + $d }
+    if (-not $asleep) {
+      $p.leafClock = [double]$p.leafClock + $h * 60
+      if ($p.leafClock -ge $LeafEveryMin) { $p.leafClock = 0.0; if ([int]$p.leaves -lt 3) { $p.leaves = [int]$p.leaves + 1 } }
     }
-    if ($p.food -le 0) {
+    $rate = 0.3; if ([math]::Min([double]$p.water, [double]$p.fun) -ge 25) { $rate = 1.0 }
+    $p.growth = [double]$p.growth + $h * 60 * $rate * $sp.grow
+    if ((Get-GrowthDays $p) -ge $MatureDays) { $p.seedReady = $true }
+    if ($p.water -le 0) {
       if (-not $p.emptySince) { $p.emptySince = $at }
       elseif ($at - [long]$p.emptySince -ge $LeaveAfterHours * 3600000) { $p.gone = $at; break }
     } else { $p.emptySince = 0 }
@@ -108,44 +175,77 @@ function Step-Pet($p) {
 }
 function Get-Mood($p) {
   if ($p.gone) { return 'gone' }
-  $stage = Get-Stage $p
-  if ($stage -eq 'egg') { return 'egg' }
-  if (Is-Night (Now-Ms)) { return 'asleep' }
-  if ($p.food -lt 15) { return 'hungry' }
-  $low = [math]::Min([math]::Min([double]$p.food, [double]$p.fun), (Get-Clean $p))
+  if ((Get-Stage $p) -eq 'seed') { return 'seed' }
+  if ((Is-Night (Now-Ms)) -or $p.napping) { return 'asleep' }
+  if ($p.water -lt 15) { return 'thirsty' }
+  $low = @([double]$p.water, [double]$p.fun, [double]$p.sun, [double]$p.energy, (100 - 30 * [int]$p.leaves) | Measure-Object -Minimum).Minimum
   if ($low -ge 55) { 'happy' } elseif ($low -ge 25) { 'ok' } else { 'sad' }
 }
 function Get-Age($p) {
-  $min = Get-AgeMin $p (Now-Ms)
+  $min = ((Now-Ms) - [long]$p.born) / 60000.0
   if ($min -ge 1440) { $T.days -f [math]::Floor($min / 1440) } else { $T.hours -f [math]::Floor($min / 60) }
 }
+function Get-StageLabel($p) {
+  $s = Get-Stage $p
+  if ($s -eq 'seed') { if ($p.species -eq 'mushroom') { return $T.spore } else { return $T.seed } }
+  $T[$p.species + $s.Substring(0, 1).ToUpper() + $s.Substring(1)]
+}
 function Say($p, [string]$text) { $p.say = $text; $p.sayId = [guid]::NewGuid().ToString('N') }
-# feed, play, clean or new. Returns what the pet says.
-function Invoke-Pet([string]$do, [switch]$Force) {
-  if ($do -eq 'new') {
-    $m = New-Object Threading.Mutex($false, 'PhoneBoxPetState'); [void]$m.WaitOne(10000)
-    try {
-      $p = Read-Pet
-      if ($p -and -not $p.gone -and -not $Force) { return ($T.stillHere -f $p.name) }
-      $name = if ($p) { $p.name } else { '' }
-      $n = New-Pet $name; Say $n $T.newEgg; Write-Pet $n
-    } finally { $m.ReleaseMutex(); $m.Dispose() }
-    Send-Pet; return $T.newEgg
+function Add-ToGarden($p, [string]$reason) {
+  $end = if ($p.gone) { [long]$p.gone } else { Now-Ms }
+  $g = @(Get-Garden) + [pscustomobject]@{ name = $p.name; species = $p.species; gen = [int]$p.gen; born = [long]$p.born; ended = $end; reason = $reason }
+  Write-Json $GardenFile @($g | Select-Object -Last 200)
+}
+# Plants a new pet. Without -Force only when there is none or it dried up; the one there goes to the garden.
+function New-Planting([string]$species, [string]$name, [switch]$Force) {
+  $name = $name.Trim()
+  if ($name -and ($name.Length -gt 16 -or $name -match '[<>&"\p{C}]')) { throw $T.badName }
+  $said = Lock-Pet {
+    $p = Read-Pet
+    if ($p) { Step-Pet $p }
+    if ($p -and -not $p.gone -and -not $Force) { return ($T.stillHere -f $p.name, $T[$species].ToLowerInvariant()) }
+    if ($p) { Add-ToGarden $p $(if ($p.gone) { 'gone' } else { 'moved' }) }
+    $n = New-Pet $name $species 1
+    Say $n ($T.planted -f $n.name); Write-Pet $n
+    $T.planted -f $n.name
+  }
+  Send-Pet; return $said
+}
+# water, play, clean, sleep or seed. Returns what the pet says.
+function Invoke-Pet([string]$do) {
+  if ($do -eq 'seed') {
+    $said = Lock-Pet {
+      $p = Read-Pet; if (-not $p) { return $null }
+      Step-Pet $p
+      if (-not $p.seedReady -or $p.gone) { Write-Pet $p; return $T.noSeed }
+      Add-ToGarden $p 'seed'
+      $n = New-Pet '' $p.species ([int]$p.gen + 1)
+      Say $n ($T.planted -f $n.name); Write-Pet $n
+      $T.planted -f $n.name
+    }
+    if ($null -eq $said) { throw $T.notInstalled }
+    Send-Pet; return $said
   }
   $said = Use-Pet {
     param($p)
-    $stage = Get-Stage $p
+    $night = Is-Night (Now-Ms)
     if ($p.gone) { $s = $T.goneText -f $p.name }
-    elseif ($stage -eq 'egg') { $s = $T.inEgg }
-    elseif ($do -eq 'feed') {
-      if ($p.food -ge 95) { $s = $T.full; $p.fun = [math]::Max(0.0, [double]$p.fun - 5) }
-      else { $p.food = [math]::Min(100.0, [double]$p.food + $Meal); $p.emptySince = 0; $s = $T.fed }
+    elseif ((Get-Stage $p) -eq 'seed') { $s = $T.inSeed }
+    elseif ($do -eq 'water') {
+      if ($p.water -ge 90) { $s = $T.full; $p.fun = [math]::Max(0.0, [double]$p.fun - 5) }
+      else { $p.water = [math]::Min(100.0, [double]$p.water + 35); $p.emptySince = 0; $s = $T.watered }
     } elseif ($do -eq 'play') {
-      if (Is-Night (Now-Ms)) { $s = $T.sleeping }
-      elseif ($p.food -lt 10) { $s = $T.tooHungry }
-      else { $p.fun = [math]::Min(100.0, [double]$p.fun + $Game); $p.food = [math]::Max(0.0, [double]$p.food - 5); $s = $T.played }
+      if ($night -or $p.napping) { $s = $T.sleeping }
+      elseif ($p.energy -lt 15) { $s = $T.tired }
+      elseif ($p.water -lt 10) { $s = $T.tooThirsty }
+      else { $p.fun = [math]::Min(100.0, [double]$p.fun + 30); $p.energy = [math]::Max(0.0, [double]$p.energy - 12); $p.water = [math]::Max(0.0, [double]$p.water - 4); $s = $T.played }
     } elseif ($do -eq 'clean') {
-      if ([int]$p.poops -eq 0) { $s = $T.alreadyClean } else { $p.poops = 0; $s = $T.washed }
+      if ([int]$p.leaves -eq 0) { $s = $T.alreadyClean } else { $p.leaves = 0; $s = $T.washed }
+    } elseif ($do -eq 'sleep') {
+      if ($night) { $s = $T.night }
+      elseif ($p.napping) { $p.napping = $false; $s = $T.woke }
+      elseif ($p.energy -ge 90) { $s = $T.notSleepy }
+      else { $p.napping = $true; $s = $T.napping }
     } else { throw $T.unclear }
     Say $p $s
     $s
@@ -153,6 +253,10 @@ function Invoke-Pet([string]$do, [switch]$Force) {
   if ($null -eq $said) { throw $T.notInstalled }
   Send-Pet
   return $said
+}
+# What the panel saw of the sky (only while the page is shown): night, cloudy, partly, sunny or rain.
+function Set-Sky([string]$sky) {
+  $null = Use-Pet { param($p) $p.sky = $sky; $p.skyAt = Now-Ms; 1 }
 }
 function Rename-Pet([string]$name) {
   $name = $name.Trim()
@@ -164,15 +268,19 @@ function Rename-Pet([string]$name) {
 }
 # What the panel and the window show. Nothing here leaves the computer except through PhoneBox to your own phone.
 function Get-View($p) {
-  @{ name = $p.name; stage = (Get-Stage $p); mood = (Get-Mood $p); age = (Get-Age $p)
-     food = [int][math]::Round([double]$p.food); fun = [int][math]::Round([double]$p.fun); clean = (Get-Clean $p); poops = [int]$p.poops
-     gone = [bool]$p.gone; say = [string]$p.say; sayId = [string]$p.sayId }
+  $mood = Get-Mood $p
+  @{ name = $p.name; species = $p.species; gen = [int]$p.gen; stage = (Get-Stage $p); stageLabel = (Get-StageLabel $p); mood = $mood
+     moodLabel = $T[$(switch ($mood) { 'gone' { 'goneMood' } 'seed' { 'seedMood' } default { $mood } })]
+     age = (Get-Age $p); days = [int][math]::Floor((Get-GrowthDays $p))
+     water = [int][math]::Round([double]$p.water); sun = [int][math]::Round([double]$p.sun); fun = [int][math]::Round([double]$p.fun)
+     energy = [int][math]::Round([double]$p.energy); leaves = [int]$p.leaves; napping = [bool]$p.napping; seedReady = [bool]$p.seedReady
+     gone = [bool]$p.gone; garden = @(Get-Garden).Count; say = [string]$p.say; sayId = [string]$p.sayId }
 }
 function Send-Pet {
   $p = Read-Pet
   if (-not $p) { return }
   $v = Get-View $p
-  $v.title = $p.name; $v.value = $T[$(if ($v.mood -eq 'gone') { 'goneMood' } else { $v.mood })]
+  $v.title = $p.name; $v.value = $v.moodLabel
   Send-Api "push/$PushKey" $v
 }
 function Send-Api([string]$path, $body) {

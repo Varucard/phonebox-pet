@@ -1,41 +1,52 @@
 # PhoneBox Pet
 
-An unofficial [PhoneBox](https://github.com/ersinkoc/phonebox) add-on for Windows: a small pet to look after on the
-panel. It hatches from an egg, grows up, gets hungry and bored, needs cleaning after, and sleeps at night. Feed it from
-the phone, from the panel on the computer or from a window on the desktop: it is the same pet everywhere.
+An unofficial [PhoneBox](https://github.com/ersinkoc/phonebox) add-on for Windows: a small plant creature to look after
+on the panel. Pick a **tree**, a **sprout** or a **mushroom**: it sprouts from a seed, grows, gets thirsty and bored,
+sleeps, and after three weeks gives a seed for its next generation. It lives under the real sky: the panel's own weather
+shows as sun, clouds, mist, fog, drizzle, rain, snow, storms or a night sky, and the sun (or the shade, for a mushroom)
+and the rain count for it.
 
 Maintained by [Varucard](https://github.com/Varucard). Windows only (Windows PowerShell 5.1).
 
 ## Look after it
 
-The Pet page has three buttons:
-
 | Button | What it does |
 |---|---|
-| **Feed** | fills Food a third of the way; a full pet does not want more |
-| **Play** | lifts Fun a third of the way; it costs a little food, and a sleeping or very hungry pet will not play |
-| **Clean** | takes the poops away |
+| **Water** | fills Water a third of the way |
+| **Play** | lifts Fun a third of the way; it tires it a little, and a sleeping, tired or very thirsty pet will not play |
+| **Clean** | takes the dry leaves away (one falls every 5 hours awake, at most three) |
+| **Nap** / **Wake up** | a nap fills Energy; it also naps on its own when it is worn out |
+| **Plant the seed** | once it has given one: it goes to the garden and its seed sprouts as the next generation |
 
-- **Food** empties in about 20 hours awake, and **Fun** in about 20 hours, sooner with poops around. A poop comes every
-  5 hours awake, at most three. Between 23:00 and 7:00 it sleeps: it gets hungry slower and does not poop.
-- It grows from an egg (10 minutes) to a baby, a child after a day and an adult after four days.
-- It shows how it is: happy, fine, sad or hungry, and it puts a laptop in front of it while an AI session on the
+- **Water** lasts about a day, **Fun** less, sooner with dry leaves around; **Energy** goes down while awake.
+- **Sun** follows the sky the panel sees: up on sunny days, down when it is cloudy. A mushroom has **Shade** instead,
+  which likes clouds and rain. Rain waters it, a mushroom most of all. Without weather on the panel the hour of the day
+  is used.
+- From 23:00 to 7:00 it sleeps: it gets thirsty and bored slower and drops no leaves.
+- It grows from a seed (10 minutes) to a baby, a child after a day and an adult after four days, a little slower when it
+  is not looked after. The longer it grows the more it fills the scene: vines on a tree, little sprouts around a sprout,
+  a family of small mushrooms around a mushroom. After 21 days of growing it gives a seed.
+- It shows how it is (happy, fine, sad, thirsty or asleep), and puts a laptop next to it while an AI session on the
   computer is busy.
-- PhoneBox tells you once when it is hungry, bored or needs cleaning (not at night), and again only after you have seen
-  to it.
-- With nothing to eat for two days it leaves. **New egg** starts again, with the same name.
+- PhoneBox tells you once when it is thirsty, bored, needs cleaning or has a seed (not at night), and again only after
+  you have seen to it.
+- With no water for two days it dries up. The page then offers a new tree, sprout or mushroom.
+- Every pet that gave a seed, dried up or made room for another stays in the **garden**, with its days and generation.
 - Time passes while the computer is off, too: when it is back, the hours it was away count.
 
-From the computer, open **PhoneBox Pet** on the desktop, or use `%LOCALAPPDATA%\PhoneBoxPet\pet.cmd`:
+From the computer, open **PhoneBox Pet** on the desktop: the same buttons, a new pet of any kind with a name of your own
+or a random one, a new name, and the garden. Or use `%LOCALAPPDATA%\PhoneBoxPet\pet.cmd`:
 
 ```text
 pet                 how it is
-pet feed | play | clean
+pet water | play | clean | nap | wake | plant
+pet new tree Lola   a new one (add "yes" while the one there is still alive; it goes to the garden)
 pet name Lola
-pet new yes         start over with an egg while it is still there
+pet garden
 ```
 
-Spanish words work too (`estado`, `comer`, `jugar`, `limpiar`, `nombre`, `nueva si`).
+Spanish words work too (`estado`, `regar`, `jugar`, `limpiar`, `siesta`, `despertar`, `plantar`, `nueva arbol|brote|hongo`,
+`nombre`, `jardin`).
 
 ## Install
 
@@ -43,10 +54,11 @@ PhoneBox must be running on its default port (8765). Read the scripts first, the
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1                          # add -Language es for Spanish
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Language es -Name Pipo  # and a name of your own
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Language es -Kind tree -Name Ceibo  # a tree called Ceibo
 ```
 
-Run it again after downloading a newer version: the pet and the page's layout stay. No administrator rights and no
+Without `-Name` it gets a random one. Run it again after downloading a newer version: the pet, the garden and the page's
+layout stay. No administrator rights and no
 downloads.
 
 ## Remove
@@ -60,13 +72,14 @@ PhoneBox must be running. It removes everything below, the pet included.
 ## What it does on your computer
 
 - **PhoneBox settings it changes:** adds one page, `pet-addon` (a Custom HTML widget that draws the pet), and one
-  shortcut, `pet-addon-do`, which the page's buttons run with a number (1 feed, 2 play, 3 clean, 4 a new egg), through
-  `PUT /api/settings`. Installing keeps a copy of `config.json` in its folder; that copy can hold your PhoneBox keys, and
+  shortcut, `pet-addon-do`, which the page's buttons run with a number (1 to 8, see `do.ps1`), through `PUT /api/settings`. Installing keeps a copy of `config.json` in its folder; that copy can hold your PhoneBox keys, and
   is deleted on removal.
 - **What it sends to PhoneBox:** the pet's name, stage, age, mood and needs as the pushed value `pet-addon` every minute,
   and a notification when it needs something.
-- **What the page reads:** the pushed value above, and whether an AI session is busy (PhoneBox's own work data).
-- **Files:** `%LOCALAPPDATA%\PhoneBoxPet`, with the pet in `pet.json`.
+- **What the page reads:** the pushed value above, whether an AI session is busy (PhoneBox's own work data) and the
+  panel's weather; it tells the add-on only what the sky is like (night, cloudy, partly cloudy, sunny or rain), through
+  the same shortcut (10 to 14), at most every half hour unless it changes.
+- **Files:** `%LOCALAPPDATA%\PhoneBoxPet`, with the pet in `pet.json` and the garden in `garden.json`.
 - **Windows:** a shortcut in the Startup folder and another on the desktop, and a background PowerShell process.
 - **What it sends outside the PC:** nothing of its own; it only calls the local agent on `127.0.0.1`. PhoneBox shows the
   pet on your paired phone.
@@ -74,7 +87,7 @@ PhoneBox must be running. It removes everything below, the pet included.
 ## Limits
 
 - The computer must be on and you signed in for the notifications; the pet's time counts anyway.
-- The pet's drawing is the same at every age, only bigger, with a second leaf as a child and a flower as an adult.
+- One pet at a time.
 - Night is fixed from 23:00 to 7:00 (`$NightFrom` and `$NightTo` in `common.ps1`).
 
 ## License
