@@ -31,6 +31,13 @@ if (-not $page) {
 else {
   foreach ($x in $widgets) { $old = $page.widgets | Where-Object id -eq $x.id; if ($old.options.html -ne $x.options.html) { $old.options.html = $x.options.html; $changed = $true } }
 }
+# and a page for each one alone, big, that a tap on its picture opens
+foreach ($sp in $Kinds) {
+  $w = @{ id = "pet-$sp-big"; type = 'html'; x = 0; y = 0; w = 12; h = 6; options = @{ html = (Get-PetPage $sp -Big) } }
+  $one = $s.config.pages | Where-Object id -eq "$PageId-$sp"
+  if (-not $one) { $s.config.pages = @($s.config.pages) + @{ id = "$PageId-$sp"; title = $T[$sp]; icon = [char]::ConvertFromUtf32(0x1F331); enabled = $true; widgets = @($w) }; $changed = $true }
+  elseif ($one.widgets[0].options.html -ne $w.options.html) { $one.widgets = @($w); $changed = $true }
+}
 if ($changed) { Save-Settings $s }
 try { Invoke-RestMethod "$Api/push/$PushKey" -Method Delete | Out-Null } catch {}   # the one value of an older version
 # PhoneBox shows a program's own icon over the emoji, and wscript.exe has one: the shortcut gets the pet's picture

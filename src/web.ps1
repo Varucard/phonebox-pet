@@ -31,7 +31,7 @@ input,button{font:600 22px sans-serif;padding:12px;border-radius:12px;border:0}i
 button{background:#0d9488;color:#fff}p{opacity:.8;margin:0}b{color:#f87171}</style><form method="post" action="/login">
 <img src="/icon.png" width="96" height="96" style="margin:auto" alt=""><p>' + $T.pinAsk + '</p><b>@ERR@</b>
 <input name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" autofocus required><button>OK</button></form>'
-# the screen split in three; a double tap on one makes it fill the screen, and another brings the three back
+# the screen split in three; a tap on a picture makes that one fill the screen, and another brings the three back
 $app = $htmlHead + '<style>html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}
 iframe{display:block;width:100%;flex:1;min-height:0;border:0;border-bottom:1px solid #1e293b;transition:flex .25s}
 body.zoom iframe{flex:0;border:0}body.zoom iframe.big{flex:1}</style>' +
@@ -46,11 +46,8 @@ $shim = '<script>(function(){var subs={},SP=@SP@,KEY=@KEY@;function emit(k,v){(s
 var SKY={sunny:[0,1],partly:[2,1],cloudy:[3,1],rain:[63,1],night:[0,0]};
 function poll(){fetch("/state",{credentials:"same-origin"}).then(function(r){if(r.status===403){top.location="/";throw 0}return r.json()}).then(function(j){
 var p={};p[KEY]={data:j.pets[SP]};emit("push",p);var s=SKY[j.sky];if(s)emit("weather",{current:{weather_code:s[0],is_day:s[1]}})}).catch(function(){})}
-window.phonebox={on:function(k,f){(subs[k]=subs[k]||[]).push(f)},goto:function(){},run:function(id,v){if(!(v>0&&v<30))return;
-fetch("/do?n="+v,{method:"POST",credentials:"same-origin"}).then(poll,poll)}};setInterval(poll,5000);addEventListener("load",poll);
-var last=0;addEventListener("touchend",function(e){if(e.target.closest("button"))return;var now=Date.now();if(now-last<350){last=0;e.preventDefault();zoom()}else last=now},{passive:false});
-addEventListener("dblclick",function(e){if(!e.target.closest("button"))zoom()});
-function zoom(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)}})()</script>'
+window.phonebox={on:function(k,f){(subs[k]=subs[k]||[]).push(f)},goto:function(){parent.postMessage({pbpet:"zoom",sp:SP},location.origin)},run:function(id,v){if(!(v>0&&v<30))return;
+fetch("/do?n="+v,{method:"POST",credentials:"same-origin"}).then(poll,poll)}};setInterval(poll,5000);addEventListener("load",poll)})()</script>'
 $shim = $htmlHead.Replace('<link rel="manifest" href="/manifest.json">', '') + '<style>html,body{height:100%;overflow:hidden}</style>' + $shim
 $manifest = @{ id = '/'; name = 'PhoneBox Pet'; short_name = $T.title; start_url = '/'; scope = '/'; display = 'standalone'; orientation = 'portrait'; background_color = '#0f172a'; theme_color = '#0f172a'
   icons = @(@{ src = '/icon-192.png'; sizes = '192x192'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'any' }, @{ src = '/icon-512.png'; sizes = '512x512'; type = 'image/png'; purpose = 'maskable' }) } | ConvertTo-Json -Compress

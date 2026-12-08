@@ -350,8 +350,8 @@ function Get-PageLabels {
   $l
 }
 # The pet page for one kind. ConvertTo-Json writes <, > and ' as \u escapes, so the labels cannot close the script they are put in.
-function Get-PetPage([string]$sp) {
-  (Get-Content (Join-Path $Base 'pet.html') -Raw -Encoding UTF8).Replace('@LABELS@', ((Get-PageLabels) | ConvertTo-Json -Compress)).Replace('@SPECIES@', $sp).Replace('@KEY@', $PushKey).Replace('@DOID@', $DoId)
+function Get-PetPage([string]$sp, [switch]$Big) {
+  (Get-Content (Join-Path $Base 'pet.html') -Raw -Encoding UTF8).Replace('@LABELS@', ((Get-PageLabels) | ConvertTo-Json -Compress)).Replace('@SPECIES@', $sp).Replace('@KEY@', $PushKey).Replace('@DOID@', $DoId).Replace('@PAGE@', $PageId).Replace('@BIG@', $(if ($Big) { '1' } else { '0' }))
 }
 # a pet of an older version moves to its kind's file the first time any script runs
 if (Test-Path (Join-Path $Base 'pet.json')) { try { Lock-Pet { Move-OldPet } } catch {} }
