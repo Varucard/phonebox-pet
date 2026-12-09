@@ -42,7 +42,7 @@ $Text = @{
     happy = 'Happy'; ok = 'Fine'; sad = 'Sad'; thirsty = 'Thirsty'; asleep = 'Asleep'; goneMood = 'Dried up'; seedMood = 'Sprouting'
     watered = 'Ahh, water!'; full = 'I have enough water'; played = 'That was fun!'; tired = 'Too tired to play'; tooThirsty = 'Too thirsty to play'
     sleeping = 'Zzz... let me sleep'; napping = 'Zzz... nap time'; woke = 'Good morning!'; night = 'It is night: I sleep until 7'; notSleepy = 'I am not sleepy'
-    lampOn = 'Light on for {0} hours'; lampStill = 'The light is on until {0}'; coverOn = 'Covered for {0} hours'; coverStill = 'Covered until {0}'
+    lampOn = 'Light on for {0} hours'; lampOff = 'Light off'; coverOn = 'Covered for {0} hours'; coverOff = 'Uncovered'
     washed = 'All clean'; alreadyClean = 'Nothing to clean'; inSeed = 'Still a seed'; sprouted = '{0} sprouted!'
     noSeed = 'No seed yet: it comes after three weeks of growing'; seedReady = '{0} gave a seed!'; planted = '{0} was planted'
     stillHere = '{0} is still here. To plant another {1} anyway: pet new {1} yes'; renamed = 'Now called {0}'; badName = 'A name of 1 to 16 letters'
@@ -66,7 +66,7 @@ $Text = @{
     happy = 'Contento'; ok = 'Bien'; sad = 'Triste'; thirsty = 'Con sed'; asleep = 'Durmiendo'; goneMood = 'Se secó'; seedMood = 'Germinando'
     watered = '¡Aah, agüita!'; full = 'Ya tengo agua'; played = '¡Qué divertido!'; tired = 'Estoy cansado para jugar'; tooThirsty = 'Tengo sed para jugar'
     sleeping = 'Zzz... dejame dormir'; napping = 'Zzz... hora de la siesta'; woke = '¡Buen día!'; night = 'Es de noche: duermo hasta las 7'; notSleepy = 'No tengo sueño'
-    lampOn = 'Luz prendida por {0} horas'; lampStill = 'Tiene luz hasta las {0}'; coverOn = 'Tapado por {0} horas'; coverStill = 'Está tapado hasta las {0}'
+    lampOn = 'Luz prendida por {0} horas'; lampOff = 'Luz apagada'; coverOn = 'Tapado por {0} horas'; coverOff = 'Destapado'
     washed = 'Todo limpio'; alreadyClean = 'No hay nada que limpiar'; inSeed = 'Todavía es una semilla'; sprouted = '¡{0} germinó!'
     noSeed = 'Todavía no dio semilla: llega después de tres semanas creciendo'; seedReady = '¡{0} dio una semilla!'; planted = 'Plantaste a {0}'
     stillHere = '{0} sigue acá. Para plantar otro {1} igual: mascota nueva {1} si'; renamed = 'Ahora se llama {0}'; badName = 'Un nombre de 1 a 16 letras'
@@ -280,9 +280,9 @@ function Invoke-Pet([string]$sp, [string]$do) {
     } elseif ($do -eq 'clean') {
       if ([int]$p.leaves -eq 0) { $s = $T.alreadyClean } else { $p.leaves = 0; $s = $T.washed }
     } elseif ($do -eq 'light') {
-      $lt = $T.lampOn; $lh = $T.lampStill; if ($p.species -eq 'mushroom') { $lt = $T.coverOn; $lh = $T.coverStill }
-      if ($night) { $s = $T.night }
-      elseif ([long]$p.lampUntil -gt (Now-Ms)) { $s = $lh -f [DateTimeOffset]::FromUnixTimeMilliseconds([long]$p.lampUntil).ToLocalTime().ToString('HH:mm') }
+      $lt = $T.lampOn; $lh = $T.lampOff; if ($p.species -eq 'mushroom') { $lt = $T.coverOn; $lh = $T.coverOff }
+      if ([long]$p.lampUntil -gt (Now-Ms)) { $p.lampUntil = 0; $s = $lh }
+      elseif ($night) { $s = $T.night }
       else { $p.lampUntil = (Now-Ms) + $LampHours * 3600000; $s = $lt -f $LampHours }
     } elseif ($do -eq 'sleep') {
       if ($night) { $s = $T.night }

@@ -45,14 +45,16 @@ try {
   $page = Get-PetPage 'mushroom'; Check 'the page of a kind' ($page -match "SPECIES = 'mushroom'" -and $page -notmatch '@LABELS@|@KEY@|@DOID@')
   Check 'an unknown kind is refused' $(try { Invoke-Pet 'cat' 'water'; $false } catch { $true })
   Check 'a name with markup is refused' $(try { Rename-Pet 'tree' '<b>x</b>'; $false } catch { (Read-Pet 'tree').name -eq 'Ceibo' })
-  # the light: three hours of sun on a cloudy day, not at night, and not twice
+  # the light: three hours of sun on a cloudy day, not at night; pressed again, it goes off
   foreach ($k in 'sprout', 'mushroom') { $p = Read-Pet $k; $p.growth = 2000.0; Write-Pet $p }
   Set-Sky 'cloudy'; $p = Read-Pet 'sprout'; $p.sun = 45.0; $p.last = (Now-Ms); Write-Pet $p
   Check 'light on' ((Invoke-Pet 'sprout' 'light') -eq ($T.lampOn -f 3) -and (Get-SlotView 'sprout').lamp)
-  Check 'light already on' ((Invoke-Pet 'sprout' 'light') -like '*hasta las*')
+  Check 'pressed again it goes off' ((Invoke-Pet 'sprout' 'light') -eq $T.lampOff -and -not (Get-SlotView 'sprout').lamp)
+  $null = Invoke-Pet 'sprout' 'light'
   $p = Read-Pet 'sprout'; $p.last = (Now-Ms) - 2 * 3600000; Step-Pet $p; Check 'the light raises the sun on a cloudy day' ($p.sun -gt 60)
   $p = Read-Pet 'sprout'; $p.lampUntil = 0; $p.sun = 45.0; $p.last = (Now-Ms) - 2 * 3600000; Step-Pet $p; Check 'without it the sun stays low' ($p.sun -le 50)
   Check 'the mushroom gets covered' ((Invoke-Pet 'mushroom' 'light') -eq ($T.coverOn -f 3))
+  Check 'and uncovered' ((Invoke-Pet 'mushroom' 'light') -eq $T.coverOff)
   # energy: a nap of an hour gives 40, a day awake takes about half, and the night ends at full
   $p = Read-Pet 'tree'; $p.growth = 2000.0; $p.energy = 50.0; $p.napping = $true; $p.last = (Now-Ms) - 3600000; Step-Pet $p
   Check 'a nap of an hour' ($p.energy -ge 89 -and $p.energy -le 91)

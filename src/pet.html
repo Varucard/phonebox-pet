@@ -38,6 +38,9 @@ button.main{background:#0d9488}
 .blink .eyes{transform:scaleY(.1)}
 /* the phone page, with the three on screen: the sky stands still and only the pets move */
 .calm #scene>svg:not(.layer):not(.prop) *{animation-play-state:paused!important}
+/* and the light or the parasol only arrive: swaying, flickering and specks made a weak phone run hot until it hung */
+.framed .lampSwing,.framed .paraSway,.framed .beam{animation:none}
+.framed .mote,.framed .drop{display:none}
 /* the light (or the parasol, for the mushroom): it comes down when turned on and stays, swaying, while it lasts */
 .prop{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .prop g{transform-origin:0 0}
@@ -310,6 +313,7 @@ var DRAW = { tree: tree, sprout: sprout, mushroom: mushroom };
 // the light hangs from above and lights it; the mushroom gets a parasol stuck in the ground. Drawn apart from the pet,
 // and only when it is turned on or off, so its arrival plays once and not again with every change of mood
 var lampDrawn = false;
+if (window.parent !== window) document.documentElement.classList.add('framed');
 // a group that moves (by its class) around x y: the CSS transform turns on the group's own 0 0, so it is put there
 function pivot(parent, x, y, cls) {
   var o = el('g', { transform: 'translate(' + x + ' ' + y + ')' }, parent), m = el('g', { 'class': cls }, o);
