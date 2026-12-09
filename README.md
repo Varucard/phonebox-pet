@@ -15,10 +15,11 @@ Maintained by [Varucard](https://github.com/Varucard). Windows only (Windows Pow
 | **Water** | fills Water a third of the way |
 | **Play** | lifts Fun a third of the way; it tires it a little, and a sleeping, tired or very thirsty pet will not play |
 | **Clean** | takes the dry leaves away (one falls every 5 hours awake, at most three) |
-| **Nap** / **Wake up** | a nap fills Energy; it also naps on its own when it is worn out |
+| **Light** (a mushroom: **Cover**) | three hours of the light it likes, for a run of cloudy days (or of sun, for a mushroom) |
+| **Nap** / **Wake up** | a nap fills Energy in about two hours; it also naps on its own when it is worn out. A night's sleep always wakes it at full Energy |
 | **Plant the seed** | once it has given one: it goes to the garden and its seed sprouts as the next generation |
 
-- **Water** lasts about a day, **Fun** less, sooner with dry leaves around; **Energy** goes down while awake.
+- **Water** lasts about a day, **Fun** less, sooner with dry leaves around; **Energy** goes down slowly while awake (about half in a day).
 - **Sun** follows the sky the panel sees: up on sunny days, down when it is cloudy. A mushroom has **Shade** instead,
   which likes clouds and rain. Rain waters it, a mushroom most of all. Without weather on the panel the hour of the day
   is used.

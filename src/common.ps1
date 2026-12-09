@@ -17,6 +17,9 @@ $ChildDays = 1; $AdultDays = 4
 $MatureDays = 21          # days of growth until it gives a seed
 $LeafEveryMin = 300       # a dry leaf every 5 awake hours, at most 3
 $AsleepRate = 0.3         # asleep it gets thirsty and bored at this rate, and drops no leaves
+$EnergyDrain = 3          # energy lost per awake hour: a whole day awake leaves it near half
+$NightGain = 20; $NapGain = 40   # energy won per hour asleep at night and in a nap
+$LampHours = 3; $LampSun = 85    # the lamp (or the cover, for the mushroom) gives it what the sky does not, for a while
 $NightFrom = 23; $NightTo = 7
 $LeaveAfterHours = 48     # with no water for this long it dries up
 $SkyValidMin = 180        # a weather report from the panel counts for this long
@@ -30,7 +33,7 @@ $Names = @('Pipo', 'Lolo', 'Tito', 'Fito', 'Moli', 'Kiwi', 'Nina', 'Lula', 'Coco
 
 $Text = @{
   en = @{ title = 'Pet'; water = 'Water'; sun = 'Sun'; shade = 'Shade'; fun = 'Fun'; energy = 'Energy'
-    doWater = 'Water'; play = 'Play'; wash = 'Clean'; sleep = 'Nap'; wake = 'Wake up'; plantSeed = 'Plant the seed'; plantNew = 'Plant'
+    doWater = 'Water'; play = 'Play'; wash = 'Clean'; sleep = 'Nap'; wake = 'Wake up'; lamp = 'Light'; cover = 'Cover'; plantSeed = 'Plant the seed'; plantNew = 'Plant'
     tree = 'Tree'; sprout = 'Sprout'; mushroom = 'Mushroom'; gen = 'Gen. {0}'; days = '{0} d'; hours = '{0} h'
     seed = 'Seed'; spore = 'Spore'
     treeBaby = 'Sapling'; treeChild = 'Young tree'; treeAdult = 'Tree'
@@ -39,10 +42,11 @@ $Text = @{
     happy = 'Happy'; ok = 'Fine'; sad = 'Sad'; thirsty = 'Thirsty'; asleep = 'Asleep'; goneMood = 'Dried up'; seedMood = 'Sprouting'
     watered = 'Ahh, water!'; full = 'I have enough water'; played = 'That was fun!'; tired = 'Too tired to play'; tooThirsty = 'Too thirsty to play'
     sleeping = 'Zzz... let me sleep'; napping = 'Zzz... nap time'; woke = 'Good morning!'; night = 'It is night: I sleep until 7'; notSleepy = 'I am not sleepy'
+    lampOn = 'Light on for {0} hours'; lampStill = 'The light is on until {0}'; coverOn = 'Covered for {0} hours'; coverStill = 'Covered until {0}'
     washed = 'All clean'; alreadyClean = 'Nothing to clean'; inSeed = 'Still a seed'; sprouted = '{0} sprouted!'
     noSeed = 'No seed yet: it comes after three weeks of growing'; seedReady = '{0} gave a seed!'; planted = '{0} was planted'
     stillHere = '{0} is still here. To plant another {1} anyway: pet new {1} yes'; renamed = 'Now called {0}'; badName = 'A name of 1 to 16 letters'
-    thirstyAlert = '{0} is thirsty'; boredAlert = '{0} is bored'; leafAlert = '{0} needs cleaning'
+    thirstyAlert = '{0} is thirsty'; boredAlert = '{0} is bored'; leafAlert = '{0} needs cleaning'; sunAlert = '{0} is short of sun: turn the light on'; shadeAlert = '{0} has too much sun: cover it'
     goneAlert = '{0} dried up: nobody watered it for two days'; goneText = '{0} dried up. Nobody watered it for two days.'
     gardenTitle = 'Garden'; gardenEmpty = 'The garden is empty'; gardenRow = '{0} · {1}, gen. {2} · {3} days · {4}'
     endSeed = 'gave a seed'; endGone = 'dried up'; endMoved = 'moved to the garden'
@@ -51,9 +55,9 @@ $Text = @{
     getApp = 'Get the Android app'; phoneTitle = 'On the phone, without PhoneBox'; phoneHint = 'Look after them from the phone browser, on the same Wi-Fi'; phoneTurnOn = 'Turn on'; phoneOff = 'Turn off'
     phoneOn = 'In Chrome on the phone: {0}   PIN {1}'; phoneFirewall = 'If Windows asks, allow it on private networks.'; pinAsk = 'PIN shown in the PhoneBox Pet window on the computer'; pinWrong = 'Wrong PIN'; pinWait = 'Too many tries: wait 10 minutes'
     plantOne = 'Plant a {0}'; emptyText = 'Nobody lives here yet.'; daysShort = '{0} d'; back = 'Back'; noneHere = 'There is no {0}'; which = 'Which one? Add tree, sprout or mushroom'
-    unclear = 'Write: status, water, play, clean, nap, wake, plant, new <tree|sprout|mushroom> [name], name <name>, garden' }
+    unclear = 'Write: status, water, play, clean, light, nap, wake, plant, new <tree|sprout|mushroom> [name], name <name>, garden' }
   es = @{ title = 'Mascota'; water = 'Agua'; sun = 'Sol'; shade = 'Sombra'; fun = 'Ánimo'; energy = 'Energía'
-    doWater = 'Regar'; play = 'Jugar'; wash = 'Limpiar'; sleep = 'Siesta'; wake = 'Despertar'; plantSeed = 'Plantar la semilla'; plantNew = 'Plantar'
+    doWater = 'Regar'; play = 'Jugar'; wash = 'Limpiar'; sleep = 'Siesta'; wake = 'Despertar'; lamp = 'Luz'; cover = 'Tapar'; plantSeed = 'Plantar la semilla'; plantNew = 'Plantar'
     tree = 'Árbol'; sprout = 'Brote'; mushroom = 'Hongo'; gen = 'Gen. {0}'; days = '{0} d'; hours = '{0} h'
     seed = 'Semilla'; spore = 'Espora'
     treeBaby = 'Retoño'; treeChild = 'Arbolito'; treeAdult = 'Árbol'
@@ -62,10 +66,11 @@ $Text = @{
     happy = 'Contento'; ok = 'Bien'; sad = 'Triste'; thirsty = 'Con sed'; asleep = 'Durmiendo'; goneMood = 'Se secó'; seedMood = 'Germinando'
     watered = '¡Aah, agüita!'; full = 'Ya tengo agua'; played = '¡Qué divertido!'; tired = 'Estoy cansado para jugar'; tooThirsty = 'Tengo sed para jugar'
     sleeping = 'Zzz... dejame dormir'; napping = 'Zzz... hora de la siesta'; woke = '¡Buen día!'; night = 'Es de noche: duermo hasta las 7'; notSleepy = 'No tengo sueño'
+    lampOn = 'Luz prendida por {0} horas'; lampStill = 'Tiene luz hasta las {0}'; coverOn = 'Tapado por {0} horas'; coverStill = 'Está tapado hasta las {0}'
     washed = 'Todo limpio'; alreadyClean = 'No hay nada que limpiar'; inSeed = 'Todavía es una semilla'; sprouted = '¡{0} germinó!'
     noSeed = 'Todavía no dio semilla: llega después de tres semanas creciendo'; seedReady = '¡{0} dio una semilla!'; planted = 'Plantaste a {0}'
     stillHere = '{0} sigue acá. Para plantar otro {1} igual: mascota nueva {1} si'; renamed = 'Ahora se llama {0}'; badName = 'Un nombre de 1 a 16 letras'
-    thirstyAlert = '{0} tiene sed'; boredAlert = '{0} se aburre'; leafAlert = 'Hay que limpiar a {0}'
+    thirstyAlert = '{0} tiene sed'; boredAlert = '{0} se aburre'; leafAlert = 'Hay que limpiar a {0}'; sunAlert = 'A {0} le falta sol: prendele la luz'; shadeAlert = 'A {0} le da mucho sol: tapalo'
     goneAlert = '{0} se secó: nadie lo regó en dos días'; goneText = '{0} se secó. Nadie lo regó en dos días.'
     gardenTitle = 'Jardín'; gardenEmpty = 'El jardín está vacío'; gardenRow = '{0} · {1}, gen. {2} · {3} días · {4}'
     endSeed = 'dio semilla'; endGone = 'se secó'; endMoved = 'se mudó al jardín'
@@ -74,7 +79,7 @@ $Text = @{
     getApp = 'Bajar la app para Android'; phoneTitle = 'En el celular, sin PhoneBox'; phoneHint = 'Cuidalas desde el navegador del celular, en el mismo wifi'; phoneTurnOn = 'Encender'; phoneOff = 'Apagar'
     phoneOn = 'En Chrome del celular: {0}   PIN {1}'; phoneFirewall = 'Si Windows pregunta, permití el acceso en redes privadas.'; pinAsk = 'El PIN que muestra la ventana de PhoneBox Pet en la compu'; pinWrong = 'PIN incorrecto'; pinWait = 'Demasiados intentos: esperá 10 minutos'
     plantOne = 'Plantar un {0}'; emptyText = 'Acá no vive nadie todavía.'; daysShort = '{0} d'; back = 'Volver'; noneHere = 'No hay ningún {0}'; which = '¿Cuál? Agregá arbol, brote u hongo'
-    unclear = 'Escribí: estado, regar, jugar, limpiar, siesta, despertar, plantar, nueva <arbol|brote|hongo> [nombre], nombre <nombre>, jardin' }
+    unclear = 'Escribí: estado, regar, jugar, limpiar, luz, siesta, despertar, plantar, nueva <arbol|brote|hongo> [nombre], nombre <nombre>, jardin' }
 }
 if (-not $Text.ContainsKey($Lang)) { $Lang = 'en' }
 $T = $Text[$Lang]
@@ -113,7 +118,7 @@ function New-Pet([string]$name, [string]$kind = 'sprout', [int]$gen = 1) {
   if (-not $name) { $name = Get-RandomName }
   $now = Now-Ms
   @{ name = $name; species = $kind; gen = $gen; born = $now; last = $now; growth = 0.0
-     water = 80.0; sun = 70.0; fun = 80.0; energy = 90.0; leaves = 0; leafClock = 0.0; napping = $false
+     water = 80.0; sun = 70.0; fun = 80.0; energy = 90.0; leaves = 0; leafClock = 0.0; napping = $false; lampUntil = 0
      emptySince = 0; gone = 0; seedReady = $false; hatched = $false; warned = @(); say = ''; sayId = '' }
 }
 # A pet of the versions before: one pet in pet.json; the first version had food and poops, and was a sprout.
@@ -173,11 +178,12 @@ function Step-Pet($p) {
   $skyNow = Read-Json $SkyFile
   $now = Now-Ms; $at = [long]$p.last
   while ($at -lt $now) {
-    $step = [math]::Min(600000, $now - $at); $at += $step
+    $step = [math]::Min(600000, $now - $at); $from = $at; $at += $step
     $h = $step / 3600000.0
     if ([double]$p.growth -lt $HatchMin) { $p.growth = [double]$p.growth + $h * 60; continue }
     $night = Is-Night $at
     if ($night) { $p.napping = $false }
+    elseif (Is-Night $from) { $p.energy = 100.0 }   # the night just ended: a whole night's sleep wakes it rested
     $asleep = $night -or $p.napping
     $k = 1.0; if ($asleep) { $k = $AsleepRate }
     $sky = Get-Sky $skyNow $at
@@ -185,9 +191,9 @@ function Step-Pet($p) {
     if ($sky -eq 'rain') { $p.water = [double]$p.water + $sp.rain * $h }
     $p.water = [math]::Max(0.0, [math]::Min(100.0, [double]$p.water))
     $p.fun = [math]::Max(0.0, [double]$p.fun - ($sp.fun + [int]$p.leaves) * $h * $k)
-    if ($asleep) { $p.energy = [math]::Min(100.0, [double]$p.energy + 20 * $h); if ($p.napping -and $p.energy -ge 95) { $p.napping = $false } }
-    else { $p.energy = [math]::Max(0.0, [double]$p.energy - 5 * $h); if ($p.energy -lt 8) { $p.napping = $true } }
-    if ($sky -ne 'night') { $target = $sp.sky[$sky]; $d = [math]::Max(-10 * $h, [math]::Min(10 * $h, $target - [double]$p.sun)); $p.sun = [double]$p.sun + $d }
+    if ($asleep) { $g = $NapGain; if ($night) { $g = $NightGain }; $p.energy = [math]::Min(100.0, [double]$p.energy + $g * $h); if ($p.napping -and $p.energy -ge 95) { $p.napping = $false } }
+    else { $p.energy = [math]::Max(0.0, [double]$p.energy - $EnergyDrain * $h); if ($p.energy -lt 8) { $p.napping = $true } }
+    if ($sky -ne 'night') { $target = $sp.sky[$sky]; if ($at -le [long]$p.lampUntil) { $target = [math]::Max($target, $LampSun) }; $d = [math]::Max(-10 * $h, [math]::Min(10 * $h, $target - [double]$p.sun)); $p.sun = [double]$p.sun + $d }
     if (-not $asleep) {
       $p.leafClock = [double]$p.leafClock + $h * 60
       if ($p.leafClock -ge $LeafEveryMin) { $p.leafClock = 0.0; if ([int]$p.leaves -lt 3) { $p.leaves = [int]$p.leaves + 1 } }
@@ -241,7 +247,7 @@ function New-Planting([string]$kind, [string]$name, [switch]$Force) {
   }
   Send-Pet $kind; return $said
 }
-# water, play, clean, sleep or seed, for the pet of one kind. Returns what it says.
+# water, play, clean, light, sleep or seed, for the pet of one kind. Returns what it says.
 function Invoke-Pet([string]$sp, [string]$do) {
   if ($Kinds -notcontains $sp) { throw "unknown kind: $sp" }
   if ($do -eq 'seed') {
@@ -273,6 +279,11 @@ function Invoke-Pet([string]$sp, [string]$do) {
       else { $p.fun = [math]::Min(100.0, [double]$p.fun + 30); $p.energy = [math]::Max(0.0, [double]$p.energy - 12); $p.water = [math]::Max(0.0, [double]$p.water - 4); $s = $T.played }
     } elseif ($do -eq 'clean') {
       if ([int]$p.leaves -eq 0) { $s = $T.alreadyClean } else { $p.leaves = 0; $s = $T.washed }
+    } elseif ($do -eq 'light') {
+      $lt = $T.lampOn; $lh = $T.lampStill; if ($p.species -eq 'mushroom') { $lt = $T.coverOn; $lh = $T.coverStill }
+      if ($night) { $s = $T.night }
+      elseif ([long]$p.lampUntil -gt (Now-Ms)) { $s = $lh -f [DateTimeOffset]::FromUnixTimeMilliseconds([long]$p.lampUntil).ToLocalTime().ToString('HH:mm') }
+      else { $p.lampUntil = (Now-Ms) + $LampHours * 3600000; $s = $lt -f $LampHours }
     } elseif ($do -eq 'sleep') {
       if ($night) { $s = $T.night }
       elseif ($p.napping) { $p.napping = $false; $s = $T.woke }
@@ -305,7 +316,7 @@ function Get-View($p) {
      moodLabel = $T[$(switch ($mood) { 'gone' { 'goneMood' } 'seed' { 'seedMood' } default { $mood } })]
      age = (Get-Age $p); days = [int][math]::Floor((Get-GrowthDays $p))
      water = [int][math]::Round([double]$p.water); sun = [int][math]::Round([double]$p.sun); fun = [int][math]::Round([double]$p.fun)
-     energy = [int][math]::Round([double]$p.energy); leaves = [int]$p.leaves; napping = [bool]$p.napping; seedReady = [bool]$p.seedReady
+     energy = [int][math]::Round([double]$p.energy); leaves = [int]$p.leaves; napping = [bool]$p.napping; lamp = ([long]$p.lampUntil -gt (Now-Ms)); seedReady = [bool]$p.seedReady
      gone = [bool]$p.gone; say = [string]$p.say; sayId = [string]$p.sayId }
 }
 # The view of one kind's spot, with its garden; an empty spot when there is no pet of that kind.
@@ -353,7 +364,7 @@ function Stop-Web {
 # The labels the pet page needs, in the panel's language.
 function Get-PageLabels {
   $l = @{}
-  foreach ($k in 'water', 'sun', 'shade', 'fun', 'energy', 'doWater', 'play', 'wash', 'sleep', 'wake', 'plantSeed', 'plantOne', 'tree', 'sprout', 'mushroom', 'gen', 'daysShort', 'goneText', 'emptyText', 'gardenTitle', 'gardenEmpty', 'back') { $l[$k] = $T[$k] }
+  foreach ($k in 'water', 'sun', 'shade', 'fun', 'energy', 'doWater', 'play', 'wash', 'sleep', 'wake', 'lamp', 'cover', 'plantSeed', 'plantOne', 'tree', 'sprout', 'mushroom', 'gen', 'daysShort', 'goneText', 'emptyText', 'gardenTitle', 'gardenEmpty', 'back') { $l[$k] = $T[$k] }
   $l
 }
 # The pet page for one kind. ConvertTo-Json writes <, > and ' as \u escapes, so the labels cannot close the script they are put in.

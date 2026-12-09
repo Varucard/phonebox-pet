@@ -26,8 +26,8 @@ foreach ($k in 'water', 'sun', 'fun', 'energy') {
   $y += 18
 }
 $buttons = @{}; $x = 12
-foreach ($k in @(@('water', $T.doWater), @('play', $T.play), @('clean', $T.wash), @('sleep', $T.sleep))) {
-  $buttons[$k[0]] = Put Button @{ Text = $k[1]; Location = "$x,184"; Size = '108,36' }; $x += 116
+foreach ($k in @(@('water', $T.doWater), @('play', $T.play), @('clean', $T.wash), @('light', $T.lamp), @('sleep', $T.sleep))) {
+  $buttons[$k[0]] = Put Button @{ Text = $k[1]; Location = "$x,184"; Size = '84,36' }; $x += 93
 }
 $seed = Put Button @{ Text = $T.plantSeed; Location = '12,226'; Size = '456,32'; Visible = $false; BackColor = [Drawing.Color]::FromArgb(204, 251, 241) }
 $msg = Put Label @{ Location = '12,262'; Size = '456,38' }
@@ -41,7 +41,7 @@ $garden = Put ListBox @{ Location = '12,428'; Size = '456,120'; IntegralHeight =
 $phone = Put GroupBox @{ Text = $T.phoneTitle; Location = '12,554'; Size = '456,66' }
 $phoneText = Put Label @{ Location = '12,22'; Size = '310,40' } $phone
 $phoneBtn = Put Button @{ Location = '330,24'; Size = '114,30' } $phone
-$hint = if ($Lang -eq 'es') { 'mascota estado | regar | jugar | limpiar | siesta | plantar | jardin' } else { 'pet status | water | play | clean | nap | plant | garden' }
+$hint = if ($Lang -eq 'es') { 'mascota estado | regar | jugar | limpiar | luz | siesta | plantar | jardin' } else { 'pet status | water | play | clean | light | nap | plant | garden' }
 $null = Put Label @{ Text = $hint; Location = '12,624'; Size = '456,22'; ForeColor = [Drawing.Color]::Gray }
 $script:gardenKey = $null
 function Refresh-Pet {
@@ -62,6 +62,7 @@ function Refresh-Pet {
     foreach ($k in 'water', 'sun', 'fun', 'energy') { $bars[$k].Value = [math]::Max(0, [math]::Min(100, [int]$s[$k])) }
     foreach ($b in $buttons.Values) { $b.Enabled = -not $s.gone -and $s.stage -ne 'seed' }
     $buttons.sleep.Text = if ($s.napping) { $T.wake } else { $T.sleep }
+    $buttons.light.Text = if ($s.species -eq 'mushroom') { $T.cover } else { $T.lamp }
     $seed.Visible = $s.seedReady -and -not $s.gone
   }
   $g = @(Get-Garden $sp)
@@ -88,6 +89,7 @@ foreach ($s in $Kinds) { $tabs[$s].Add_CheckedChanged({ param($o) if ($o.Checked
 $buttons.water.Add_Click({ Act { Invoke-Pet $script:sp 'water' } })
 $buttons.play.Add_Click({ Act { Invoke-Pet $script:sp 'play' } })
 $buttons.clean.Add_Click({ Act { Invoke-Pet $script:sp 'clean' } })
+$buttons.light.Add_Click({ Act { Invoke-Pet $script:sp 'light' } })
 $buttons.sleep.Add_Click({ Act { Invoke-Pet $script:sp 'sleep' } })
 $seed.Add_Click({ Act { Invoke-Pet $script:sp 'seed' } })
 $dice.Add_Click({ $newName.Text = Get-RandomName })

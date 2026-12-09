@@ -1,5 +1,5 @@
 ﻿# The same pets, as a command. Without a kind an action goes to every pet there is:
-#   pet | status | water | play | clean | nap | wake | plant  [tree|sprout|mushroom]
+#   pet | status | water | play | clean | light | nap | wake | plant  [tree|sprout|mushroom]
 #   pet new <tree|sprout|mushroom> [name] [yes] | name <kind> <name> | garden [kind]
 # Spanish works too:
 #   mascota | estado | regar | jugar | limpiar | siesta | despertar | plantar  [arbol|brote|hongo]
@@ -47,6 +47,7 @@ try {
   elseif ($line -match '^(?:water|regar|feed|comer)(?:\s+(\S+))?$') { Each $matches[1] 'water' }
   elseif ($line -match '^(?:play|jugar)(?:\s+(\S+))?$') { Each $matches[1] 'play' }
   elseif ($line -match '^(?:clean|limpiar)(?:\s+(\S+))?$') { Each $matches[1] 'clean' }
+  elseif ($line -match '^(?:light|lamp|cover|luz|lampara|lámpara|tapar|sombra)(?:\s+(\S+))?$') { Each $matches[1] 'light' }
   elseif ($line -match '^(?:nap|siesta|dormir)(?:\s+(\S+))?$') { Each $matches[1] 'sleep' }
   elseif ($line -match '^(?:wake|despertar)(?:\s+(\S+))?$') { Each $matches[1] 'wake' }
   elseif ($line -match '^(?:plant|plantar)(?:\s+(\S+))?$') {

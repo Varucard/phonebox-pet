@@ -1,4 +1,4 @@
-<style>
+﻿<style>
 body{display:flex;gap:10px;padding:8px;box-sizing:border-box;align-items:stretch;user-select:none;-webkit-user-select:none}
 #scene{flex:1.2;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;}
 #scene svg{width:100%;height:100%;max-height:100%}
@@ -103,7 +103,7 @@ function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
 function button(parent, icon, text, n, main) {
   var k = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
   b.textContent = icon; s.textContent = text; k.appendChild(b); k.appendChild(s); if (main) k.className = 'main';
-  k.onclick = function () { send(BASE + n); if (n <= 4) hop(); };
+  k.onclick = function () { send(BASE + n); if (n <= 4 || n === 7) hop(); };
   parent.appendChild(k); return k;
 }
 var bars = {}, barLabel = {};
@@ -116,6 +116,7 @@ var bars = {}, barLabel = {};
 button($('btns'), '💧', L.doWater, 1);
 button($('btns'), '⚽', L.play, 2);
 button($('btns'), '🧹', L.wash, 3);
+var lampBtn = SPECIES === 'mushroom' ? button($('btns'), '⛱️', L.cover, 7) : button($('btns'), '💡', L.lamp, 7);
 var napBtn = button($('btns'), '😴', L.sleep, 4);
 button($('seedBtn'), '🌰', L.plantSeed, 5, true);
 button($('newBtn'), { tree: '🌳', sprout: '🌱', mushroom: '🍄' }[SPECIES], L.plantOne.replace('{0}', L[SPECIES].toLowerCase()), 6, true);
@@ -398,6 +399,7 @@ function show() {
   $('bars').hidden = g || seed || gone || empty;
   $('btns').hidden = g || gone || empty;
   [].forEach.call($('btns').children, function (b) { b.disabled = seed; });
+  lampBtn.classList.toggle('main', !!v.lamp);
   napBtn.querySelector('b').textContent = v.napping ? '☀️' : '😴';
   napBtn.querySelector('span').textContent = v.napping ? L.wake : L.sleep;
   $('seedBtn').hidden = g || !v.seedReady || gone || empty;

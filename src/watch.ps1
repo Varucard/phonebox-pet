@@ -4,7 +4,7 @@ $first = $false
 $mutex = New-Object Threading.Mutex($true, 'PhoneBoxPetAddon', [ref]$first)
 if (-not $first) { exit }
 function Tell($text, $level) {
-  try { Send-Api 'notify' @{ title = $T.title; text = $text; level = $level; seconds = 8; page = $PageId; vibrate = $true } } catch {}
+  try { Send-Api 'notify' @{ title = $T.title; text = $text; level = $level; seconds = 15; page = $PageId; vibrate = $true; wake = $true } } catch {}
 }
 # Each need is told once, and again only after it was met.
 function Check($p, $key, [bool]$now, $text) {
@@ -39,7 +39,7 @@ while ($true) {
         $msg = Check $p 'seed' ([bool]$p.seedReady) ($T.seedReady -f $p.name)
         if ($msg) { Say $p $msg; [void]$script:news.Add(@($msg, 'ok')) }
         if ($stage -ne 'seed' -and -not (Is-Night (Now-Ms))) {
-          foreach ($x in @(@('water', ($p.water -lt 25), $T.thirstyAlert), @('fun', ($p.fun -lt 20), $T.boredAlert), @('leaves', ([int]$p.leaves -ge 2), $T.leafAlert))) {
+          foreach ($x in @(@('water', ($p.water -lt 25), $T.thirstyAlert), @('fun', ($p.fun -lt 20), $T.boredAlert), @('leaves', ([int]$p.leaves -ge 1), $T.leafAlert), @('sun', ($p.sun -lt 40), $(if ($p.species -eq 'mushroom') { $T.shadeAlert } else { $T.sunAlert })))) {
             $msg = Check $p $x[0] $x[1] ($x[2] -f $p.name)
             if ($msg) { [void]$script:news.Add(@($msg, 'warn')) }
           }
