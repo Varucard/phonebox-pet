@@ -364,7 +364,7 @@ function Stop-Web {
 # The labels the pet page needs, in the panel's language.
 function Get-PageLabels {
   $l = @{}
-  foreach ($k in 'water', 'sun', 'shade', 'fun', 'energy', 'doWater', 'play', 'wash', 'sleep', 'wake', 'lamp', 'cover', 'plantSeed', 'plantOne', 'tree', 'sprout', 'mushroom', 'gen', 'daysShort', 'goneText', 'emptyText', 'gardenTitle', 'gardenEmpty', 'back') { $l[$k] = $T[$k] }
+  foreach ($k in 'water', 'sun', 'shade', 'fun', 'energy', 'doWater', 'play', 'wash', 'sleep', 'wake', 'lamp', 'cover', 'plantSeed', 'plantOne', 'tree', 'sprout', 'mushroom', 'gen', 'daysShort', 'goneText', 'emptyText', 'gardenTitle', 'gardenEmpty', 'back', 'played', 'watered', 'washed') { $l[$k] = $T[$k] }
   $l
 }
 # The pet page for one kind. ConvertTo-Json writes <, > and ' as \u escapes, so the labels cannot close the script they are put in.

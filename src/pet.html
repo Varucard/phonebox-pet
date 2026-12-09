@@ -53,6 +53,35 @@ button.main{background:#0d9488}
 .paraSway{animation:sway 5s ease-in-out 1s infinite}
 .shade{animation:fadeIn .8s ease-out .5s both}
 .drop{animation:slide 2.4s ease-in infinite;opacity:0}
+/* playing, watering and cleaning: a ball comes bouncing in, a can pours, a broom sweeps; the pet jumps with joy. Each plays
+   once and its picture is then taken away, so nothing keeps moving (a weak phone runs hot with endless motion) */
+.ball g,.fxv g{transform-origin:0 0}
+.fxv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.ballX{animation:ballX 1.9s cubic-bezier(.4,0,.6,1) both}
+.ballY{animation:ballY 1.9s both}
+.ballR{animation:ballR 1.9s linear both}
+.joy .layer{animation:joy .75s ease-out .7s both}
+.note{animation:note 1.3s ease-out both;opacity:0}
+@keyframes canIn{0%{opacity:0;transform:translate(-30px,-24px) rotate(0)}18%{opacity:1;transform:translate(0,0) rotate(0)}
+  32%,72%{opacity:1;transform:translate(0,0) rotate(35deg)}88%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(-30px,-24px) rotate(0)}}
+@keyframes pour{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),46px)}}
+@keyframes sweep{0%{opacity:0;transform:translateX(-120px) rotate(-12deg)}12%{opacity:1}25%{transform:translateX(-50px) rotate(12deg)}
+  40%{transform:translateX(-10px) rotate(-12deg)}55%{transform:translateX(30px) rotate(12deg)}70%{transform:translateX(70px) rotate(-12deg)}88%{opacity:1}100%{opacity:0;transform:translateX(125px) rotate(10deg)}}
+@keyframes dust{0%{opacity:0;transform:translate(0,0) scale(.5)}30%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),-14px) scale(1.4)}}
+@keyframes sparkle{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(45deg)}100%{opacity:0;transform:scale(.4) rotate(90deg)}}
+.canIn{animation:canIn 2.2s ease-in-out both}
+.pour{animation:pour .55s ease-in both;opacity:0}
+.sweep{animation:sweep 1.8s ease-in-out both}
+.dust{animation:dust .7s ease-out both;opacity:0}
+.sparkle{animation:sparkle .8s ease-out both;opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ballX{0%{transform:translateX(125px)}55%{transform:translateX(34px)}100%{transform:translateX(135px)}}
+@keyframes ballY{0%{transform:translateY(-70px);animation-timing-function:ease-in}22%{transform:translateY(40px);animation-timing-function:ease-out}
+  38%{transform:translateY(0);animation-timing-function:ease-in}55%{transform:translateY(40px);animation-timing-function:ease-out}
+  75%{transform:translateY(-10px);animation-timing-function:ease-in}100%{transform:translateY(40px)}}
+@keyframes ballR{0%{transform:rotate(0)}55%{transform:rotate(-400deg)}100%{transform:rotate(-80deg)}}
+@keyframes joy{0%,100%{transform:translateY(0) scale(1,1) rotate(0)}15%{transform:translateY(0) scale(1.1,.88)}
+  45%{transform:translateY(-14%) scale(.95,1.06) rotate(-6deg)}70%{transform:translateY(0) scale(1.06,.94) rotate(3deg)}}
+@keyframes note{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-34px) scale(1)}}
 @keyframes lampIn{from{transform:translateY(-60px)}to{transform:translateY(0)}}
 @keyframes swing{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
 @keyframes flicker{0%{opacity:0}15%{opacity:.8}25%{opacity:.1}40%{opacity:1}55%{opacity:.35}70%,100%{opacity:1}}
@@ -133,7 +162,7 @@ function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
 function button(parent, icon, text, n, main) {
   var k = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span');
   b.textContent = icon; s.textContent = text; k.appendChild(b); k.appendChild(s); if (main) k.className = 'main';
-  k.onclick = function () { send(BASE + n); if (n <= 4 || n === 7) hop(); };
+  k.onclick = function () { send(BASE + n); if (n === 4 || n === 7) hop(); };
   parent.appendChild(k); return k;
 }
 var bars = {}, barLabel = {};
@@ -152,6 +181,50 @@ button($('seedBtn'), '🌰', L.plantSeed, 5, true);
 button($('newBtn'), { tree: '🌳', sprout: '🌱', mushroom: '🍄' }[SPECIES], L.plantOne.replace('{0}', L[SPECIES].toLowerCase()), 6, true);
 $('gardenBtn').onclick = function () { showGarden = !showGarden; drawn = ''; show(); };
 function hop() { var s = $('scene'); s.classList.remove('jump'); void s.offsetWidth; s.classList.add('jump'); setTimeout(function () { s.classList.remove('jump'); }, 1100); }
+// the ball, the can and the broom, only when the answer says it went well; without motion wanted, the pet just hops
+function fx(kind) {
+  var s = $('scene');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { hop(); return; }
+  var old = s.querySelector('.fxv'); if (old) s.removeChild(old);
+  var v = el('svg', { 'class': 'fxv', viewBox: '-100 -110 200 170', 'aria-hidden': 'true' }), joyAt = 700, len = 2700;
+  if (kind === 'play') {
+    var b = el('g', { 'class': 'ballR' }, el('g', { 'class': 'ballY' }, el('g', { 'class': 'ballX' }, v)));
+    el('circle', { r: 8, fill: '#f8fafc', stroke: '#334155', 'stroke-width': 1.2 }, b);
+    el('path', { d: 'M0 -3 L2.9 -.9 L1.8 2.4 L-1.8 2.4 L-2.9 -.9Z', fill: '#334155' }, b);
+    [[0, -8, 0, -3], [7.6, -2.5, 2.9, -.9], [4.7, 6.5, 1.8, 2.4], [-4.7, 6.5, -1.8, 2.4], [-7.6, -2.5, -2.9, -.9]].forEach(function (k) {
+      el('line', { x1: k[0], y1: k[1], x2: k[2], y2: k[3], stroke: '#334155', 'stroke-width': 1 }, b);
+    });
+    [['♪', -30, '-14px', .9], ['♫', 26, '12px', 1.1], ['♥', 0, '2px', 1.3]].forEach(function (k) {
+      el('text', { x: k[1], y: -40, 'font-size': 14, fill: k[0] === '♥' ? '#f472b6' : '#fde68a', 'text-anchor': 'middle', 'font-family': 'sans-serif', 'class': 'note', style: '--dx:' + k[2] + ';animation-delay:' + k[3] + 's' }, v).textContent = k[0];
+    });
+  } else if (kind === 'water') {
+    // a can comes from the upper left, tips, and pours drops on the pet
+    var c = pivot(v, -62, -78, 'canIn');
+    el('path', { d: 'M-74 -88 L-50 -88 L-52 -68 L-72 -68Z', fill: '#38bdf8', stroke: '#0369a1', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, c);
+    el('path', { d: 'M-50 -82 L-38 -88 L-37 -85 L-50 -76Z', fill: '#38bdf8', stroke: '#0369a1', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, c);
+    el('path', { d: 'M-74 -84 Q-84 -80 -73 -72', fill: 'none', stroke: '#0369a1', 'stroke-width': 2 }, c);
+    el('rect', { x: -75, y: -90, width: 26, height: 3, rx: 1.5, fill: '#0369a1' }, c);
+    for (var i = 0; i < 9; i++) {
+      el('path', { d: 'M-39 -68 q1.6 3 0 4.4 q-1.6 -1.4 0 -4.4Z', fill: '#7dd3fc', 'class': 'pour', style: '--dx:' + (8 + (i % 3) * 9) + 'px;animation-delay:' + (.75 + i * .09).toFixed(2) + 's' }, v);
+    }
+    joyAt = 1300; len = 2600;
+  } else {
+    // a broom sweeps along the ground, lifts a little dust, and leaves sparkles
+    var br = el('g', { 'class': 'sweep' }, el('g', { transform: 'translate(0 44)' }, v));
+    el('line', { x1: 0, y1: 0, x2: 14, y2: -46, stroke: '#a16207', 'stroke-width': 3, 'stroke-linecap': 'round' }, br);
+    el('path', { d: 'M-9 8 L-4 -3 L6 -1 L9 10Z', fill: '#facc15', stroke: '#a16207', 'stroke-width': 1, 'stroke-linejoin': 'round' }, br);
+    [-70, -30, 10, 50].forEach(function (x, i) {
+      el('circle', { cx: x, cy: 50, r: 3, fill: '#d6d3d1', 'class': 'dust', style: '--dx:' + (i % 2 ? 6 : -6) + 'px;animation-delay:' + (.3 + i * .3).toFixed(1) + 's' }, v);
+    });
+    [[-34, -50, 1.2], [30, -62, 1.35], [-6, -80, 1.5], [44, -20, 1.65], [-46, -14, 1.8]].forEach(function (k) {
+      el('path', { d: 'M' + k[0] + ' ' + (k[1] - 6) + ' L' + (k[0] + 1.6) + ' ' + (k[1] - 1.6) + ' L' + (k[0] + 6) + ' ' + k[1] + ' L' + (k[0] + 1.6) + ' ' + (k[1] + 1.6) + ' L' + k[0] + ' ' + (k[1] + 6) + ' L' + (k[0] - 1.6) + ' ' + (k[1] + 1.6) + ' L' + (k[0] - 6) + ' ' + k[1] + ' L' + (k[0] - 1.6) + ' ' + (k[1] - 1.6) + 'Z', fill: '#fef08a', 'class': 'sparkle', style: 'animation-delay:' + k[2] + 's' }, v);
+    });
+    joyAt = 1300;
+  }
+  s.appendChild(v);
+  setTimeout(function () { s.classList.remove('joy'); void s.offsetWidth; s.classList.add('joy'); }, Math.max(0, joyAt - 700));
+  setTimeout(function () { if (v.parentNode) v.parentNode.removeChild(v); s.classList.remove('joy'); }, len + 300);
+}
 function say(text) {
   var b = $('bubble'); b.textContent = text; b.classList.add('on');
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(function () { b.classList.remove('on'); }, 4000);
@@ -480,7 +553,7 @@ phonebox.on('push', function (p) {
   var i = p && p[KEY], n = i && (i.data || i);
   if (!n || typeof n !== 'object') return;
   var first = !d; d = n;
-  if (d.sayId && d.sayId !== seenSay) { if (!first && d.say) say(d.say); seenSay = d.sayId; }
+  if (d.sayId && d.sayId !== seenSay) { if (!first && d.say) { say(d.say); if (d.say === L.played) fx('play'); else if (d.say === L.watered) fx('water'); else if (d.say === L.washed) fx('clean'); } seenSay = d.sayId; }
   show();
 });
 phonebox.on('work', function (w) {
