@@ -28,6 +28,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int BG = Color.parseColor("#0f172a");
     private static final boolean ES = "es".equals(Locale.getDefault().getLanguage());
+    private static final String ADDRESS = "app.phonebox.pet.ADDRESS";   // the icon's long-press shortcut
     private SharedPreferences prefs;
     private WebView web;
 
@@ -38,7 +39,13 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(BG);
         prefs = getSharedPreferences("pet", MODE_PRIVATE);
         String url = prefs.getString("url", "");
-        if (url.isEmpty()) askAddress(null); else open(url);
+        if (url.isEmpty() || ADDRESS.equals(getIntent().getAction())) askAddress(null); else open(url);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (ADDRESS.equals(i.getAction())) askAddress(null);
     }
 
     private void open(String url) {
@@ -134,7 +141,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        // back on the pets: the computer's address can be changed; back again leaves
-        if (web != null) askAddress(null); else super.onBackPressed();
+        // back leaves, from the pets too; the address is changed from the icon's long press or when the page does not open
+        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 }

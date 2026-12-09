@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A long press on the icon: change the computer's address (back on the pets just leaves). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="address" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/change_address">
+        <intent android:action="app.phonebox.pet.ADDRESS" android:targetPackage="app.phonebox.pet"
+            android:targetClass="app.phonebox.pet.MainActivity" />
+    </shortcut>
+</shortcuts>
