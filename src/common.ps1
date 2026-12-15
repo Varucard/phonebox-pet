@@ -168,7 +168,7 @@ function Get-Stage($p) {
 function Set-Sky([string]$sky) { Lock-Pet { Write-Json $SkyFile @{ sky = $sky; at = Now-Ms } } }
 function Get-Sky($sky, [long]$at) {
   if (Is-Night $at) { return 'night' }
-  if ($sky -and $sky.sky -and $sky.sky -ne 'night' -and ($at - [long]$sky.at) -lt $SkyValidMin * 60000) { return $sky.sky }
+  if ($sky -and $sky.sky -and $sky.sky -ne 'night' -and [long]$sky.at -le (Now-Ms) -and ($at - [long]$sky.at) -lt $SkyValidMin * 60000) { return $sky.sky }
   return 'day'
 }
 # Lets the time since the last step pass, ten minutes at a time, so a night or a computer that was off counts right.
@@ -270,7 +270,7 @@ function Invoke-Pet([string]$sp, [string]$do) {
     if ($p.gone) { $s = $T.goneText -f $p.name }
     elseif ((Get-Stage $p) -eq 'seed') { $s = $T.inSeed }
     elseif ($do -eq 'water') {
-      if ($p.water -ge 90) { $s = $T.full; $p.fun = [math]::Max(0.0, [double]$p.fun - 5) }
+      if ($p.water -ge 90) { $s = $T.full }
       else { $p.water = [math]::Min(100.0, [double]$p.water + 35); $p.emptySince = 0; $s = $T.watered }
     } elseif ($do -eq 'play') {
       if ($night -or $p.napping) { $s = $T.sleeping }
@@ -299,8 +299,8 @@ function Invoke-Pet([string]$sp, [string]$do) {
 function Rename-Pet([string]$sp, [string]$name) {
   $name = $name.Trim()
   if ($name.Length -lt 1 -or $name.Length -gt 16 -or $name -match '[<>&"\p{C}]') { throw $T.badName }
-  if (-not (Test-Path (State-File $sp))) { throw ($T.noneHere -f (Get-SpeciesWord $sp)) }
-  $null = Use-Pet $sp { param($p) $p.name = $name; Say $p ($T.renamed -f $name); 1 }
+  $ok = Lock-Pet { $p = Read-Pet $sp; if (-not $p) { return $false }; Step-Pet $p; $p.name = $name; Say $p ($T.renamed -f $name); Write-Pet $p; $true }
+  if (-not $ok) { throw ($T.noneHere -f (Get-SpeciesWord $sp)) }
   Send-Pet $sp
   return ($T.renamed -f $name)
 }

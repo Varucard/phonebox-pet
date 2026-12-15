@@ -1,3 +1,18 @@
+What changed
+
+install.ps1: a reinstall without -Language keeps the language in language.txt. -Language still accepts only en or es. Null shortcuts / pages lists no longer write a leading null.
+src/pet.html: the no-weather night sky starts at 23:00, the same as the pet logic.
+src/common.ps1: a sky report with a time after now is ignored. A report made before now still covers steps from the past, so catch-up after the computer was off still works. Water when already full no longer lowers Fun. Rename-Pet reads, changes and writes the pet under one lock, so it cannot report success for a pet that is gone.
+src/web.ps1: a malformed Origin header gets 403 instead of a dropped connection. The Host check ignores letter case and trims spaces. Get-State no longer returns a stale night sky during the day.
+src/window.ps1: the garden list refreshes when any entry changes, not only when the count changes.
+tests/logic.ps1: two new checks, for the future sky report and for renaming a missing pet.
+
+
+
+
+
+
+
 # PhoneBox Pet
 
 An unofficial [PhoneBox](https://github.com/ersinkoc/phonebox) add-on for Windows: a small plant creature to look after

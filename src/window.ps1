@@ -67,7 +67,7 @@ function Refresh-Pet {
   }
   $g = @(Get-Garden $sp)
   $gardenTitle.Text = '{0} · {1} ({2})' -f $T.gardenTitle, $T[$sp], $g.Count
-  $key = "$sp $($g.Count)"
+  $key = "$sp|" + (($g | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_.name, $_.gen, $_.ended, $_.reason }) -join ';')
   if ($key -ne $script:gardenKey) {
     $script:gardenKey = $key; $garden.Items.Clear()
     if (-not $g.Count) { [void]$garden.Items.Add($T.gardenEmpty) }

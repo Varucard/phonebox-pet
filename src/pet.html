@@ -462,7 +462,7 @@ function drawGarden() {
 function skyKind() {
   var c = wx && wx.current, night, code;
   if (c && typeof c.weather_code === 'number') { night = c.is_day === 0; code = c.weather_code; }
-  else { var h = new Date().getHours(); night = h < 7 || h >= 20; code = -1; }
+  else { var h = new Date().getHours(); night = h < 7 || h >= 23; code = -1; }
   var k = code < 0 ? 'none' : code <= 1 ? 'clear' : code === 2 ? 'partly' : code === 3 ? 'cloudy' : code === 45 || code === 48 ? 'fog'
     : code >= 51 && code <= 57 ? 'drizzle' : (code >= 61 && code <= 67) || (code >= 80 && code <= 82) ? 'rain'
     : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : code >= 95 ? 'storm' : 'cloudy';

@@ -1,8 +1,11 @@
 ﻿# Installs for the current Windows user. No administrator rights and no downloads.
-param([ValidateSet('en', 'es')][string]$Language = 'en', [string]$Name = '', [ValidateSet('tree', 'sprout', 'mushroom')][string]$Kind = 'sprout')
+param([string]$Language = '', [string]$Name = '', [ValidateSet('tree', 'sprout', 'mushroom')][string]$Kind = 'sprout')
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $PSCommandPath
 $dest = Join-Path $env:LOCALAPPDATA 'PhoneBoxPet'
+# without -Language a reinstall keeps the language it had; a first install uses English
+if (-not $Language) { $lf = Join-Path $dest 'language.txt'; $Language = if ((Test-Path $lf) -and (@('en', 'es') -contains (Get-Content $lf -Raw).Trim())) { (Get-Content $lf -Raw).Trim() } else { 'en' } }
+elseif (@('en', 'es') -notcontains $Language) { throw 'Language must be en or es.' }
 try { $null = Invoke-RestMethod http://127.0.0.1:8765/api/push -TimeoutSec 5 } catch { throw 'PhoneBox is not running on 127.0.0.1:8765. Start it and try again.' }
 New-Item -ItemType Directory -Force $dest | Out-Null
 $mine = [regex]::Escape($dest)
@@ -22,14 +25,14 @@ $changed = $false
 $range = @{ min = 1; max = 34; step = 1 }
 $sc = $s.config.shortcuts | Where-Object id -eq $DoId
 if (-not $sc) {
-  $s.config.shortcuts = @($s.config.shortcuts) + @{ id = $DoId; label = $T.title; icon = [char]::ConvertFromUtf32(0x1F331); color = '#10b981'; cmd = (Join-Path $env:SystemRoot 'System32\wscript.exe'); args = ('"{0}" do {{value}}' -f (Join-Path $dest 'hidden.vbs')); value = $range }
+  $s.config.shortcuts = @(@($s.config.shortcuts) | Where-Object { $_ }) + @{ id = $DoId; label = $T.title; icon = [char]::ConvertFromUtf32(0x1F331); color = '#10b981'; cmd = (Join-Path $env:SystemRoot 'System32\wscript.exe'); args = ('"{0}" do {{value}}' -f (Join-Path $dest 'hidden.vbs')); value = $range }
   $changed = $true
 } elseif ([int]$sc.value.max -ne $range.max) { $sc.value = $range; $changed = $true }   # an older install took fewer numbers
 # one widget for each kind, side by side; an install of one pet gets the three, and a newer version renews their pages
 $widgets = @(0..2 | ForEach-Object { @{ id = "pet-$($Kinds[$_])"; type = 'html'; x = 4 * $_; y = 0; w = 4; h = 6; options = @{ html = (Get-PetPage $Kinds[$_]) } } })
 $page = $s.config.pages | Where-Object id -eq $PageId
 if (-not $page) {
-  $s.config.pages = @($s.config.pages) + @{ id = $PageId; title = $T.title; icon = [char]::ConvertFromUtf32(0x1F331); enabled = $true; widgets = $widgets }
+  $s.config.pages = @(@($s.config.pages) | Where-Object { $_ }) + @{ id = $PageId; title = $T.title; icon = [char]::ConvertFromUtf32(0x1F331); enabled = $true; widgets = $widgets }
   $changed = $true
 } elseif (@($page.widgets | Where-Object id -like 'pet-*').Count -ne 3) { $page.widgets = $widgets; $changed = $true }
 else {

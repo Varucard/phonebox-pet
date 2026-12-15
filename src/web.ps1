@@ -67,7 +67,9 @@ $sw = 'self.addEventListener("install",function(){self.skipWaiting()});self.addE
 function Get-State {
   $pets = @{}; foreach ($sp in $Kinds) { $pets[$sp] = Get-SlotView $sp }
   $s = Read-Json $SkyFile; $sky = ''
-  if (Is-Night (Now-Ms)) { $sky = 'night' } elseif ($s -and ((Now-Ms) - [long]$s.at) -lt $SkyValidMin * 60000) { $sky = $s.sky }
+  $now = Now-Ms
+  if (Is-Night $now) { $sky = 'night' }
+  elseif ($s -and $s.sky -and $s.sky -ne 'night' -and [long]$s.at -le $now -and ($now - [long]$s.at) -lt $SkyValidMin * 60000) { $sky = $s.sky }
   ConvertTo-Json -InputObject @{ pets = $pets; sky = $sky } -Depth 6 -Compress
 }
 
@@ -84,8 +86,8 @@ function Serve($c, [string]$req, [int]$headEnd) {
   $method = $parts[0]; $target = $parts[1]; $path = ($target -split '\?', 2)[0]; $q = if ($target.Contains('?')) { ($target -split '\?', 2)[1] } else { '' }
   $head = @{}; foreach ($l in $lines[1..($lines.Count - 1)]) { $kv = $l -split ':\s*', 2; if ($kv.Count -eq 2) { $head[$kv[0].ToLowerInvariant()] = $kv[1] } }
   # only addresses, never a name: a web page that points a name of its own at this computer (DNS rebinding) gets nothing
-  $hostName = ([string]$head['host'] -replace ':\d+$', '')
-  if ($hostName -notmatch '^(\d{1,3}(\.\d{1,3}){3}|localhost|\[[0-9a-f:]+\])$') { Send $st 400 'text/plain' ''; return $true }
+  $hostName = (([string]$head['host']).Trim() -replace ':\d+$', '')
+  if ($hostName -notmatch '^(?i)(\d{1,3}(\.\d{1,3}){3}|localhost|\[[0-9a-f:]+\])$') { Send $st 400 'text/plain' ''; return $true }
   $w = Read-Json $WebFile
   if (-not $w) { return $false }
   $ok = [string]$head['cookie'] -match ('(^|;\s*)pbpet=' + [regex]::Escape($w.key) + '(;|$)')
@@ -99,7 +101,8 @@ function Serve($c, [string]$req, [int]$headEnd) {
     # five wrong PINs from one address lock that address out for 10 minutes; the count forgets after 10 minutes too
     $f = $script:fails[$ip]
     if ($f -and $f.last -lt (Get-Date).AddMinutes(-10)) { $f = $null; $script:fails.Remove($ip) }
-    if ($head['origin'] -and ([uri]$head['origin']).Authority -ne $head['host']) { Send $st 403 'text/plain' '' }
+    $badOrigin = $false; if ($head['origin']) { try { $badOrigin = ([uri]$head['origin']).Authority -ne $head['host'] } catch { $badOrigin = $true } }
+    if ($badOrigin) { Send $st 403 'text/plain' '' }
     elseif ($f -and $f.n -ge 5) { Send $st 429 'text/html; charset=utf-8' $login.Replace('@ERR@', $T.pinWait) }
     elseif ((Query $req.Substring($headEnd + 4) 'pin') -eq $w.pin) {
       $script:fails.Remove($ip)
