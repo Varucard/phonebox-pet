@@ -65,6 +65,11 @@ try {
   $p.energy = 30.0; $p.last = (Now-Ms) - 3600000; Step-Pet $p
   Check 'the night ends at full energy' ($p.energy -ge 98)
   function Is-Night([long]$ms) { $false }
+  # a sky report from the future is ignored, and renaming a pet that is gone fails
+  Write-Json $SkyFile @{ sky = 'rain'; at = (Now-Ms) + 3600000 }
+  Check 'a future sky report is ignored' ((Get-Sky (Read-Json $SkyFile) (Now-Ms)) -eq 'day')
+  Remove-Pet 'mushroom'
+  Check 'renaming a missing pet fails' $(try { Rename-Pet 'mushroom' 'Nada'; $false } catch { $true })
 } finally {
   Remove-Item $base -Recurse -Force -ErrorAction SilentlyContinue
 }
